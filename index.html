@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="A Dois">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>A Dois — Agenda & Finanças</title>
+<meta name="claude:search" content="App de celular para um casal organizar compromissos, contas a pagar e aplicações financeiras. Tem agenda por pessoa, finanças com receitas, despesas, sobra e saldo acumulado, agenda de pagamentos com status pendente e pago, e carteira de aplicações com vencimentos e projeção de rendimento. Visual limpo em verde-petróleo com abas inferiores, no estilo de um aplicativo de iPhone.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mut:#667085;--pri:#1f5f6b;--hdr:#1f5f6b;--pos:#16794a;--neg:#b42318;--amb:#a15c00;--ambbg:#fff4e0;--line:#e4e7ec;--p1:#2f6fde;--p2:#c2417a;--casal:#16794a;--warn:#fff4e5;--warntx:#7a4a00;--posbg:#e7f6ee;--negbg:#fdecea;--soft:#eef2f4}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1b1f26;--tx:#e8eaed;--mut:#9aa3ae;--pri:#6cc0cf;--pos:#4cc38a;--neg:#ff7b72;--amb:#ffb648;--ambbg:#3a2c12;--line:#2c323a;--warn:#3a2c12;--warntx:#ffd28a;--posbg:#15301f;--negbg:#3a1a18;--soft:#20262e}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+a{color:var(--pri)}
+.top{position:sticky;top:0;z-index:5;background:var(--hdr);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top h1{font-size:20px;margin:0;font-weight:650}
+.sync{font-size:12px;background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;padding:5px 10px}
+main{padding:12px 12px calc(110px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:22px 4px 8px}
+.tabs{position:fixed;z-index:6;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;background:none;padding:7px 0 9px;font-size:21px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+.tabs button span{font-size:11px}
+.tabs button.on{color:var(--pri);font-weight:600}
+.tabs button .dot{position:absolute;top:5px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--neg)}
+.fab{position:fixed;z-index:6;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--hdr);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.banner{background:var(--warn);color:var(--warntx);border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:14px}
+.banner.red{background:var(--negbg);color:var(--neg)}
+.banner button{margin-top:6px}
+.row-ctrl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 4px 8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.link{border:0;background:none;color:var(--pri);padding:4px 0;font-weight:600;font-size:14px}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--hdr);color:#fff;font-weight:600;text-decoration:none;display:inline-block}
+.btn.sm{padding:7px 12px;font-size:14px}
+.btn.sec{background:transparent;color:var(--pri);border:1px solid var(--line)}
+.btn.del{background:transparent;color:var(--neg);border:1px solid var(--line)}
+.btn.ok{background:var(--pos)}
+.btn:disabled{opacity:.5}
+.day{font-size:13px;font-weight:700;color:var(--mut);margin:16px 4px 4px}
+.day.today{color:var(--pri)}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:11px 12px;margin:6px 0;border:1px solid var(--line);width:100%;text-align:left;color:inherit}
+.item .when{min-width:54px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:600;overflow-wrap:anywhere}
+.item .s{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.item .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.item .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff;margin-right:4px;vertical-align:1px}
+.chip.p1{background:var(--p1)}.chip.p2{background:var(--p2)}.chip.casal{background:var(--casal)}
+.st{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.st.pago{background:var(--posbg);color:var(--pos)}.st.pend{background:var(--ambbg);color:var(--amb)}.st.atr{background:var(--negbg);color:var(--neg)}.st.prev{background:var(--soft);color:var(--mut)}
+.bar{width:4px;align-self:stretch;border-radius:4px;background:var(--line)}
+.bar.p1{background:var(--p1)}.bar.p2{background:var(--p2)}.bar.casal{background:var(--casal)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.amb{color:var(--amb)}
+.paid{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:none;flex:none;display:grid;place-items:center;font-size:14px;color:#fff;padding:0}
+.paid.on{background:var(--pos);border-color:var(--pos)}
+.monthnav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:10px}
+.monthnav button{border:0;background:none;font-size:26px;color:var(--pri);width:44px;height:40px}
+.monthnav strong{font-size:17px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.card span{display:block;font-size:12px;color:var(--mut)}
+.card b{font-size:18px;font-variant-numeric:tabular-nums;display:block}
+.card small{display:block;font-size:12px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+.card.wide{grid-column:1/-1}
+.cat{margin:8px 4px}
+.cat .lbl{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.cat .track{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:3px}
+.cat .fill{height:100%;background:var(--pri);border-radius:6px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11px}
+tr.cur td{font-weight:700;background:rgba(31,95,107,.08)}
+tr:last-child td{border-bottom:0}
+.empty{text-align:center;color:var(--mut);padding:24px 12px;font-size:14px}
+.cfg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.cfg h3{margin:0 0 6px;font-size:16px}
+.cfg p{margin:6px 0;font-size:14px;color:var(--mut)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px;margin:12px 0 4px}
+label.chk input{width:20px;height:20px;margin:0;flex:none}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx)}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
+.seg input{display:none}
+.seg label{margin:0;text-align:center;padding:10px;font-size:15px;color:var(--tx);cursor:pointer}
+.seg input:checked+label{background:var(--hdr);color:#fff;font-weight:600}
+.hint{font-size:13px;color:var(--mut);background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:8px}
+dialog{width:min(560px,100%);max-height:92vh;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:18px 18px 0 0;padding:0;margin:auto auto 0;background:var(--card);color:var(--tx)}
+@media (min-width:600px){dialog{margin:auto;border-radius:18px}}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+dialog h3{margin:0 0 4px;font-size:18px}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.dlg-actions .spacer{flex:1}
+.detail p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:8px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+dialog.ask{width:min(420px,92vw);margin:auto;border-radius:16px}
+dialog.ask form{padding:18px}
+dialog.ask p{margin:0 0 4px;font-size:16px}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.muted{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Agenda</h1>
+  <button id="sync" class="sync" type="button">Local</button>
+</header>
+
+<main>
+  <!-- AGENDA -->
+  <section id="tab-agenda" class="tab">
+    <div id="ag-banner"></div>
+    <div id="ag-alerts"></div>
+    <div class="row-ctrl">
+      <label class="chk" style="margin:0;font-size:14px;color:var(--mut)"><input type="checkbox" id="ag-past"> Mostrar últimos 30 dias</label>
+      <button class="link" id="ag-refresh" type="button">↻ Atualizar</button>
+    </div>
+    <div id="ag-list"></div>
+  </section>
+
+  <!-- FINANÇAS -->
+  <section id="tab-fin" class="tab" hidden>
+    <div id="fin-banner"></div>
+    <div class="monthnav">
+      <button class="m-prev" type="button" aria-label="Mês anterior">‹</button>
+      <strong class="m-label"></strong>
+      <button class="m-next" type="button" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="cards">
+      <div class="card"><span>Receitas</span><b id="c-rec" class="pos"></b><small id="c-rec2"></small></div>
+      <div class="card"><span>Despesas</span><b id="c-desp" class="neg"></b><small id="c-desp2"></small></div>
+      <div class="card"><span>Sobra realizada</span><b id="c-res"></b><small id="c-res2"></small></div>
+      <div class="card"><span>Saldo acumulado</span><b id="c-acc"></b><small id="c-acc2"></small></div>
+    </div>
+    <p class="muted" style="margin:8px 4px">Despesa pendente já entra em "Despesas", mas só sai do saldo quando é marcada como paga. O mesmo vale para receitas a receber.</p>
+
+    <h2>Lançamentos do mês</h2>
+    <div class="row-ctrl"><span id="fin-count"></span><button class="link" type="button" data-go="pag">Agenda de pagamentos →</button></div>
+    <div id="fin-list"></div>
+
+    <h2>Despesas por categoria</h2>
+    <div id="fin-cat"></div>
+
+    <h2>Histórico mensal</h2>
+    <div id="fin-hist"></div>
+  </section>
+
+  <!-- PAGAMENTOS -->
+  <section id="tab-pag" class="tab" hidden>
+    <div id="pag-banner"></div>
+    <div class="monthnav">
+      <button class="m-prev" type="button" aria-label="Mês anterior">‹</button>
+      <strong class="m-label"></strong>
+      <button class="m-next" type="button" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="cards">
+      <div class="card"><span>Pendente no mês</span><b id="p-pend" class="amb"></b><small id="p-pend2"></small></div>
+      <div class="card"><span>Pago no mês</span><b id="p-pago" class="pos"></b><small id="p-pago2"></small></div>
+    </div>
+    <div id="pag-atraso"></div>
+    <h2>Contas do mês</h2>
+    <div id="pag-desp"></div>
+    <h2>A receber no mês</h2>
+    <div id="pag-rec"></div>
+    <h2>Contas recorrentes</h2>
+    <p class="muted" style="margin:0 4px 6px">Cada conta recorrente gera, todo mês, um lançamento "pendente" na data de vencimento. Ele continua aparecendo como pendente (e em atraso nos meses seguintes) até ser pago.</p>
+    <div id="pag-modelos"></div>
+    <div class="btns"><button class="btn sec" type="button" id="btn-novarec">+ Nova conta recorrente</button></div>
+  </section>
+
+  <!-- APLICAÇÕES -->
+  <section id="tab-apl" class="tab" hidden>
+    <div id="apl-banner"></div>
+    <div id="apl-alerts"></div>
+    <div class="cards">
+      <div class="card"><span>Total aplicado</span><b id="a-apl"></b><small id="a-apl2"></small></div>
+      <div class="card"><span>Valor atual</span><b id="a-atual"></b><small id="a-atual2"></small></div>
+      <div class="card wide"><span>Projeção líquida nos vencimentos (estimativa)</span><b id="a-proj"></b><small id="a-proj2"></small></div>
+    </div>
+    <div class="btns">
+      <button class="btn sec" type="button" id="btn-mercado" style="flex:1">Taxas de mercado (Selic, CDI, IPCA)</button>
+    </div>
+    <p class="muted" id="mercado-info" style="margin:8px 4px"></p>
+    <div id="apl-fgc"></div>
+    <h2>Aplicações ativas</h2>
+    <div id="apl-list"></div>
+    <div id="apl-encerradas"></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="tab-cfg" class="tab" hidden>
+    <div class="cfg">
+      <h3>Nomes</h3>
+      <div class="two">
+        <div><label for="n1">Pessoa 1</label><input id="n1" maxlength="20"></div>
+        <div><label for="n2">Pessoa 2</label><input id="n2" maxlength="20"></div>
+      </div>
+    </div>
+
+    <div class="cfg">
+      <h3>Onde guardar os dados</h3>
+      <div class="seg">
+        <input type="radio" name="mode" id="mode-local" value="local"><label for="mode-local">Só neste celular</label>
+        <input type="radio" name="mode" id="mode-google" value="google"><label for="mode-google">Google (sincronizado)</label>
+      </div>
+      <p>No modo Google, os compromissos vão para a agenda escolhida (e dali para o Calendário do iPhone) e as finanças e aplicações ficam numa planilha compartilhada entre vocês dois.</p>
+    </div>
+
+    <div class="cfg">
+      <h3>Recebeu um link de configuração?</h3>
+      <p>No iPhone, o app instalado na tela inicial não enxerga o que foi aberto no Safari. Cole aqui o link recebido.</p>
+      <input id="paste-link" placeholder="cole o link aqui" autocomplete="off" spellcheck="false">
+      <div class="btns"><button class="btn sec" id="btn-paste" type="button">Aplicar link</button></div>
+    </div>
+
+    <div class="cfg" id="cfg-google">
+      <h3>Conta Google</h3>
+      <label for="cid">Client ID (Google Cloud)</label>
+      <input id="cid" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+      <p id="auth-status"></p>
+      <div class="btns">
+        <button class="btn" id="btn-connect" type="button">Conectar ao Google</button>
+        <button class="btn sec" id="btn-disconnect" type="button">Desconectar</button>
+      </div>
+
+      <label for="cal">Agenda onde gravar os compromissos</label>
+      <select id="cal"><option value="">— conecte para listar —</option></select>
+      <div class="btns"><button class="btn sec" id="btn-cals" type="button">Carregar minhas agendas</button></div>
+
+      <label for="sheet">ID da planilha de finanças</label>
+      <input id="sheet" placeholder="cole o ID ou o link da planilha" autocomplete="off" spellcheck="false">
+      <div class="btns">
+        <button class="btn sec" id="btn-newsheet" type="button">Criar planilha nova</button>
+        <a class="btn sec" id="open-sheet" target="_blank" rel="noopener" hidden>Abrir planilha</a>
+      </div>
+
+      <div class="btns"><button class="btn" id="btn-share" type="button">Gerar link de configuração para o outro celular</button></div>
+      <p class="muted">O link leva o Client ID, a agenda e a planilha. Não contém senha nem token. A agenda e a planilha precisam estar compartilhadas com a outra pessoa no Google.</p>
+    </div>
+
+    <div class="cfg">
+      <h3>Saldo inicial</h3>
+      <p>Valor que vocês já tinham antes do primeiro mês lançado. Ele entra no saldo acumulado.</p>
+      <input id="saldo-ini" inputmode="decimal" placeholder="0,00">
+    </div>
+
+    <button class="btn" id="btn-save" type="button" style="width:100%">Salvar ajustes</button>
+
+    <div class="cfg" style="margin-top:12px">
+      <h3>Backup</h3>
+      <p>Exporta ou importa os dados guardados neste celular (modo local).</p>
+      <div class="btns">
+        <button class="btn sec" id="btn-export" type="button">Copiar backup</button>
+        <button class="btn sec" id="btn-import" type="button">Importar backup</button>
+        <button class="btn sec" id="btn-migrate" type="button">Enviar dados locais para a planilha</button>
+        <input type="file" id="file-import" accept="application/json,.json,.txt" hidden>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button id="fab" class="fab" type="button" aria-label="Adicionar">+</button>
+<nav class="tabs">
+  <button type="button" data-tab="agenda" class="on">📅<span>Agenda</span></button>
+  <button type="button" data-tab="fin">💰<span>Finanças</span></button>
+  <button type="button" data-tab="pag">🧾<span>Pagamentos</span></button>
+  <button type="button" data-tab="apl">📈<span>Aplicações</span></button>
+  <button type="button" data-tab="cfg">⚙️<span>Ajustes</span></button>
+</nav>
+
+<dialog id="dlg"><form id="dlg-form" novalidate></form></dialog>
+<dialog id="ask" class="ask"><form method="dialog"><p id="ask-msg"></p><div id="ask-extra"></div><div class="dlg-actions"><button class="btn sec" value="no" id="ask-no">Cancelar</button><button class="btn" value="yes" id="ask-yes">Confirmar</button></div></form></dialog>
+<div id="toast" role="status"></div>
+
+<datalist id="cats-desp">
+  <option>Moradia / Aluguel</option><option>Condomínio</option><option>Energia</option><option>Água</option><option>Gás</option>
+  <option>Internet / Telefone</option><option>Mercado</option><option>Alimentação fora</option><option>Transporte / Combustível</option>
+  <option>Saúde</option><option>Plano de saúde</option><option>Educação</option><option>Lazer</option><option>Vestuário</option>
+  <option>Cartão de crédito</option><option>Impostos / Taxas</option><option>Seguros</option><option>Assinaturas</option><option>Presentes</option><option>Outros</option>
+</datalist>
+<datalist id="cats-rec">
+  <option>Salário</option><option>Honorários</option><option>Pró-labore</option><option>Aluguel recebido</option>
+  <option>Rendimentos</option><option>Reembolso</option><option>Outros</option>
+</datalist>
+
+<script>
+'use strict';
+/* ================= utilidades ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const NUM = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = cents => BRL.format((cents || 0) / 100);
+const fmtN = cents => NUM.format((cents || 0) / 100);
+const fmtR = v => BRL.format(Number(v) || 0);
+const pct = (x, d = 2) => (x == null || !isFinite(x)) ? '—' : (x * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+const numBR = (n, d = 2) => (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDigits: d });
+const toCents = v => Math.round((Number(v) || 0) * 100);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 86400000);
+const localIso = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+const today = () => ymd(new Date());
+const CUR = () => today().slice(0, 7);
+const monthKey = s => s.slice(0, 7);
+const shiftMonth = (k, n) => { const [y, m] = k.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const monthLabel = (k, short) => { const [y, m] = k.split('-').map(Number); return cap(new Date(y, m - 1, 1).toLocaleDateString('pt-BR', short ? { month: 'short', year: '2-digit' } : { month: 'long', year: 'numeric' })).replace('.', ''); };
+const dm = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+const dmy = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+function monthsBetween(a, b) { const out = []; for (let k = a, i = 0; k <= b && i < 600; k = shiftMonth(k, 1), i++) out.push(k); return out; }
+
+function parseBRL(v) {
+  if (typeof v === 'number') return v;
+  let s = String(v ?? '').replace(/[R$\s%]/g, '');
+  if (!s) return 0;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+const numToInput = n => (Number(n) || 0).toFixed(2).replace('.', ',');
+const rateToInput = n => (n === '' || n == null) ? '' : String(n).replace('.', ',');
+
+function normDate(v) {
+  if (typeof v === 'number') { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; }
+  const s = String(v ?? '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  return '';
+}
+const truthy = v => v === true || /^(true|verdadeiro|sim|x|1)$/i.test(String(v ?? '').trim());
+const safeJson = v => { if (v == null || v === '') return null; if (typeof v === 'object') return v; try { return JSON.parse(v); } catch { return null; } };
+
+function loadObj(k, d) { try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k) || 'null') || {}); } catch { return { ...d }; } }
+function loadArr(k) { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Não foi possível salvar neste aparelho: ' + e.message); } };
+
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3400); }
+
+/* Confirmação desenhada no próprio app (no lugar do confirm() do navegador). */
+function ask(msg, { yes = 'Confirmar', danger = false, extra = '', noCancel = false } = {}) {
+  const d = $('#ask');
+  $('#ask-msg').textContent = msg;
+  $('#ask-extra').innerHTML = extra;
+  $('#ask-yes').textContent = yes;
+  $('#ask-yes').className = danger ? 'btn del' : 'btn';
+  $('#ask-no').hidden = noCancel;
+  return new Promise(res => { d.onclose = () => res(d.returnValue === 'yes'); d.returnValue = ''; d.showModal(); });
+}
+
+/* ================= ajustes locais ================= */
+const S = loadObj('ad_settings', { clientId: '', sheetId: '', calId: '', p1: 'Eu', p2: 'Esposa', mode: 'local' });
+delete S.apiKey; delete S.chatWeb;
+const saveSettings = () => saveJson('ad_settings', S);
+localStorage.removeItem('ad_chat');
+const isGoogle = () => S.mode === 'google';
+const nm = k => k === 'p1' ? S.p1 : k === 'p2' ? S.p2 : k === 'casal' ? 'Casal' : '';
+const quemKeyFromName = n => n === S.p1 ? 'p1' : n === S.p2 ? 'p2' : n === 'Casal' ? 'casal' : '';
+
+function applyConfigParams(p) {
+  if (!(p.get('cid') || p.get('sheet') || p.get('cal'))) return false;
+  if (p.get('cid')) S.clientId = p.get('cid');
+  if (p.get('sheet')) S.sheetId = p.get('sheet');
+  if (p.get('cal')) S.calId = p.get('cal');
+  if (p.get('n1')) S.p1 = p.get('n1').slice(0, 20);
+  if (p.get('n2')) S.p2 = p.get('n2').slice(0, 20);
+  S.mode = 'google'; saveSettings();
+  return true;
+}
+if (applyConfigParams(new URLSearchParams(location.search))) {
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => { toast('Configuração importada. Toque em "Conectar ao Google".'); showTab('cfg'); }, 300);
+}
+
+/* ================= Google: login (redirecionamento) e API ================= */
+const SCOPES = ['https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar.calendarlist.readonly', 'https://www.googleapis.com/auth/spreadsheets'].join(' ');
+class AuthError extends Error {}
+let token = (() => { try { const t = JSON.parse(localStorage.getItem('ad_token') || 'null'); return t && t.exp > Date.now() + 60000 ? t : null; } catch { return null; } })();
+const tokenOk = () => token && token.exp > Date.now() + 30000;
+let justLoggedIn = false;
+
+(function handleOAuthReturn() {
+  if (!/access_token=|error=/.test(location.hash)) return;
+  const h = new URLSearchParams(location.hash.slice(1));
+  const st = localStorage.getItem('ad_oauth_state');
+  localStorage.removeItem('ad_oauth_state');
+  history.replaceState(null, '', location.pathname);
+  if (h.get('error')) { setTimeout(() => toast('Login não concluído: ' + h.get('error')), 300); return; }
+  if (!st || h.get('state') !== st) { setTimeout(() => toast('Login recusado (estado inválido). Tente de novo.'), 300); return; }
+  token = { v: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 };
+  saveJson('ad_token', token); localStorage.setItem('ad_consented', '1');
+  justLoggedIn = true;
+})();
+
+function connect() {
+  if (!S.clientId) { toast('Informe o Client ID em Ajustes'); showTab('cfg'); return Promise.reject(new Error('sem client id')); }
+  const state = uid() + uid();
+  localStorage.setItem('ad_oauth_state', state);
+  const p = new URLSearchParams({ client_id: S.clientId, redirect_uri: location.origin + location.pathname, response_type: 'token', scope: SCOPES, include_granted_scopes: 'true', state });
+  if (!localStorage.getItem('ad_consented')) p.set('prompt', 'consent');
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p);
+  return new Promise(() => {});
+}
+function disconnect() {
+  if (token) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token.v), { method: 'POST', mode: 'no-cors' }).catch(() => {});
+  token = null; localStorage.removeItem('ad_token'); localStorage.removeItem('ad_consented');
+}
+async function api(url, opts = {}) {
+  if (!tokenOk()) throw new AuthError('Sessão do Google expirada');
+  const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + token.v, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (r.status === 401) { token = null; localStorage.removeItem('ad_token'); throw new AuthError('Sessão do Google expirada'); }
+  if (!r.ok) { let msg = 'HTTP ' + r.status; try { const j = await r.json(); msg = j.error?.message || msg; } catch {} throw new Error(msg); }
+  if (r.status === 204) return null;
+  const txt = await r.text();
+  return txt ? JSON.parse(txt) : null;
+}
+
+/* ================= Planilha: tabelas genéricas ================= */
+const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
+const surl = p => SHEETS + '/' + encodeURIComponent(S.sheetId) + p;
+const colL = n => n <= 26 ? String.fromCharCode(64 + n) : 'A' + String.fromCharCode(38 + n);
+const sheetMeta = { id: null, map: {} };
+async function sheetTabs() {
+  if (sheetMeta.id === S.sheetId) return sheetMeta.map;
+  const j = await api(surl('?fields=sheets.properties'));
+  sheetMeta.map = {}; j.sheets.forEach(s => { sheetMeta.map[s.properties.title] = s.properties.sheetId; }); sheetMeta.id = S.sheetId;
+  return sheetMeta.map;
+}
+async function ensureTab(title, header) {
+  const m = await sheetTabs();
+  if (title in m) return m[title];
+  const j = await api(surl(':batchUpdate'), { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title, gridProperties: { frozenRowCount: 1 } } } }] }) });
+  m[title] = j.replies[0].addSheet.properties.sheetId;
+  await api(surl('/values/' + encodeURIComponent(`${title}!A1:${colL(header.length)}1`) + '?valueInputOption=RAW'), { method: 'PUT', body: JSON.stringify({ values: [header] }) });
+  return m[title];
+}
+function table(title, localKey, cols, post = o => o) {
+  const L = colL(cols.length), header = cols.map(c => c[0]);
+  const clean = o => { const c = { ...o }; delete c.virtual; return c; };
+  const toRow = o => cols.map(([k, t]) => t === 'n' ? (o[k] === '' || o[k] == null ? '' : Number(o[k]) || 0) : t === 'b' ? !!o[k] : t === 'j' ? JSON.stringify(o[k] ?? null) : String(o[k] ?? ''));
+  const fromRow = r => { const o = {}; cols.forEach(([k, t], i) => { const v = r[i]; o[k] = t === 'n' ? (v === '' || v == null ? '' : parseBRL(v)) : t === 'b' ? truthy(v) : t === 'j' ? safeJson(v) : t === 'd' ? (v === '' || v == null ? '' : normDate(v)) : String(v ?? ''); }); return post(o); };
+  return {
+    async rows() {
+      await ensureTab(title, header);
+      const j = await api(surl('/values/' + encodeURIComponent(`${title}!A2:${L}`) + '?valueRenderOption=UNFORMATTED_VALUE'));
+      return j?.values || [];
+    },
+    async list() {
+      if (!isGoogle()) return loadArr(localKey).map(post);
+      const rows = await this.rows(), fix = [];
+      rows.forEach((r, i) => { if (!r[0] && r.slice(1).some(v => v !== '' && v != null)) { r[0] = uid(); fix.push({ range: `${title}!A${i + 2}`, values: [[r[0]]] }); } });
+      if (fix.length) await api(surl('/values:batchUpdate'), { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: fix }) });
+      const seen = new Set();
+      return rows.filter(r => r[0] && !seen.has(String(r[0])) && seen.add(String(r[0]))).map(fromRow);
+    },
+    async addMany(arr) {
+      if (!arr.length) return;
+      arr = arr.map(clean);
+      if (!isGoogle()) { saveJson(localKey, loadArr(localKey).concat(arr)); return; }
+      await ensureTab(title, header);
+      await api(surl('/values/' + encodeURIComponent(`${title}!A:${L}`) + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS'), { method: 'POST', body: JSON.stringify({ values: arr.map(toRow) }) });
+    },
+    async add(o) { return this.addMany([o]); },
+    async rowOf(id) {
+      const i = (await this.rows()).findIndex(r => String(r[0]) === id);
+      if (i < 0) throw new Error('Registro não encontrado na planilha (pode ter sido apagado no outro celular). Atualize a tela.');
+      return i + 2;
+    },
+    async update(o) {
+      o = clean(o);
+      if (!isGoogle()) { saveJson(localKey, loadArr(localKey).map(x => x.id === o.id ? o : x)); return; }
+      const n = await this.rowOf(o.id);
+      await api(surl('/values/' + encodeURIComponent(`${title}!A${n}:${L}${n}`) + '?valueInputOption=RAW'), { method: 'PUT', body: JSON.stringify({ values: [toRow(o)] }) });
+    },
+    async remove(id) {
+      if (!isGoogle()) { saveJson(localKey, loadArr(localKey).filter(x => x.id !== id)); return; }
+      const n = await this.rowOf(id), sid = await ensureTab(title, header);
+      await api(surl(':batchUpdate'), { method: 'POST', body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: sid, dimension: 'ROWS', startIndex: n - 1, endIndex: n } } }] }) });
+    },
+    header
+  };
+}
+const LANC = table('Lancamentos', 'ad_fin', [['id', 's'], ['data', 'd'], ['descricao', 's'], ['categoria', 's'], ['tipo', 's'], ['valor', 'n'], ['quem', 's'], ['pago', 'b'], ['contaId', 's'], ['pagoEm', 'd']],
+  o => ({ ...o, tipo: /^receita/i.test(o.tipo) ? 'receita' : 'despesa', valor: Number(o.valor) || 0, data: o.data || today(), contaId: o.contaId || '', pagoEm: o.pagoEm || '' }));
+const REC = table('Recorrentes', 'ad_rec', [['id', 's'], ['descricao', 's'], ['tipo', 's'], ['categoria', 's'], ['quem', 's'], ['valor', 'n'], ['variavel', 'b'], ['dia', 'n'], ['inicio', 's'], ['fim', 's'], ['ativa', 'b'], ['lembrete', 'b'], ['eventoId', 's']],
+  o => ({ ...o, tipo: /^receita/i.test(o.tipo) ? 'receita' : 'despesa', valor: Number(o.valor) || 0, dia: Math.min(31, Math.max(1, Number(o.dia) || 1)) }));
+const APL = table('Aplicacoes', 'ad_apl', [['id', 's'], ['nome', 's'], ['tipo', 's'], ['indexador', 's'], ['taxa', 'n'], ['instituicao', 's'], ['emissor', 's'], ['quem', 's'], ['valorAplicado', 'n'], ['dataAplicacao', 'd'], ['vencimento', 'd'], ['carencia', 'd'], ['liquidez', 's'], ['status', 's'], ['valorAtual', 'n'], ['dataAtual', 'd'], ['historico', 'j'], ['extras', 'j'], ['lembrete', 'b'], ['eventoId', 's'], ['notas', 's']],
+  o => ({ ...o, historico: Array.isArray(o.historico) ? o.historico : [], extras: o.extras && typeof o.extras === 'object' ? o.extras : {}, status: o.status || 'ativa', valorAplicado: Number(o.valorAplicado) || 0, valorAtual: Number(o.valorAtual) || 0 }));
+
+/* Config compartilhada (saldo inicial, nomes, taxas de mercado) */
+const CFG_KEYS = [['saldo_inicial', 'saldoInicial'], ['nome1', 'nome1'], ['nome2', 'nome2'], ['selic', 'selic'], ['cdi', 'cdi'], ['ipca', 'ipca'], ['mercado_data', 'mercadoData']];
+const Cfg = {
+  async get() {
+    if (!isGoogle()) return loadObj('ad_fincfg', { saldoInicial: 0 });
+    await ensureTab('Config', ['chave', 'valor']);
+    const j = await api(surl('/values/' + encodeURIComponent('Config!A2:B') + '?valueRenderOption=UNFORMATTED_VALUE'));
+    const c = { saldoInicial: 0 };
+    (j?.values || []).forEach(([k, v]) => { const m = CFG_KEYS.find(x => x[0] === k); if (m && v !== '' && v != null) c[m[1]] = ['saldoInicial', 'selic', 'cdi', 'ipca'].includes(m[1]) ? parseBRL(v) : String(v); });
+    return c;
+  },
+  async set(c) {
+    c = { ...c, nome1: S.p1, nome2: S.p2 };
+    if (!isGoogle()) { saveJson('ad_fincfg', c); return; }
+    await ensureTab('Config', ['chave', 'valor']);
+    await api(surl('/values/' + encodeURIComponent(`Config!A2:B${CFG_KEYS.length + 1}`) + '?valueInputOption=RAW'), { method: 'PUT', body: JSON.stringify({ values: CFG_KEYS.map(([k, p]) => [k, c[p] ?? '']) }) });
+  }
+};
+async function createSpreadsheet() {
+  const j = await api(SHEETS, { method: 'POST', body: JSON.stringify({ properties: { title: 'A Dois — Finanças do casal', locale: 'pt_BR', timeZone: TZ }, sheets: [{ properties: { title: 'Config' } }] }) });
+  S.sheetId = j.spreadsheetId; saveSettings(); sheetMeta.id = null;
+  await api(surl('/values/' + encodeURIComponent('Config!A1:B1') + '?valueInputOption=RAW'), { method: 'PUT', body: JSON.stringify({ values: [['chave', 'valor']] }) });
+  await Cfg.set(cfgData);
+  for (const t of [['Lancamentos', LANC], ['Recorrentes', REC], ['Aplicacoes', APL]]) await ensureTab(t[0], t[1].header);
+  return j.spreadsheetUrl;
+}
+
+/* ================= Agenda: armazenamento ================= */
+const CAL = 'https://www.googleapis.com/calendar/v3';
+const COLOR = { p1: '9', p2: '4', casal: '10' };
+const cmpEv = (a, b) => (a.data + ' ' + (a.hora || '')).localeCompare(b.data + ' ' + (b.hora || ''));
+function nextOcc(base, rep, i) {
+  const b = parseYmd(base);
+  if (rep === 'WEEKLY') b.setDate(b.getDate() + 7 * i);
+  else if (rep === 'MONTHLY') { const day = b.getDate(); const t = new Date(b.getFullYear(), b.getMonth() + i, 1); t.setDate(Math.min(day, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())); return ymd(t); }
+  else if (rep === 'YEARLY') b.setFullYear(b.getFullYear() + i);
+  return ymd(b);
+}
+const AgLocal = {
+  async list(from, to) {
+    const out = [];
+    for (const e of loadArr('ad_ag')) {
+      if (!e.repetir) { if (e.data >= from && e.data <= to) out.push(e); continue; }
+      for (let i = 0, d = e.data; d <= to && i < 2000; d = nextOcc(e.data, e.repetir, ++i)) if (d >= from && (!e.ate || d <= e.ate)) out.push({ ...e, data: d, serieData: e.data });
+    }
+    return out.sort(cmpEv);
+  },
+  async add(e) { const n = { ...e, id: uid() }; delete n.serieData; const a = loadArr('ad_ag'); a.push(n); saveJson('ad_ag', a); return n; },
+  async update(e) { saveJson('ad_ag', loadArr('ad_ag').map(x => { if (x.id !== e.id) return x; const n = { ...x, ...e, data: e.serieData && x.repetir ? x.data : e.data }; delete n.serieData; return n; })); },
+  async remove(e) { saveJson('ad_ag', loadArr('ad_ag').filter(x => x.id !== e.id)); },
+  async removeSeries(e) { return this.remove(e); }
+};
+function evToGoogle(e, withRecurrence) {
+  const lem = Number(e.lembreteMin);
+  const b = { summary: e.titulo, location: e.local || '', description: e.notas || '', extendedProperties: { shared: { quem: e.quem || '', app: 'adois' } } };
+  if (Array.isArray(e.lembretes)) b.reminders = { useDefault: false, overrides: e.lembretes };
+  else b.reminders = lem === -2 ? { useDefault: true } : { useDefault: false, overrides: lem >= 0 ? [{ method: 'popup', minutes: lem }] : [] };
+  if (COLOR[e.quem]) b.colorId = COLOR[e.quem];
+  if (!e.hora) { b.start = { date: e.data }; b.end = { date: addDays(e.data, 1) }; }
+  else { const st = new Date(`${e.data}T${e.hora}:00`), en = new Date(st.getTime() + (Number(e.duracao) || 60) * 60000); b.start = { dateTime: localIso(st), timeZone: TZ }; b.end = { dateTime: localIso(en), timeZone: TZ }; }
+  if (withRecurrence) b.recurrence = e.repetir ? ['RRULE:FREQ=' + e.repetir + (e.ate ? ';UNTIL=' + e.ate.replace(/-/g, '') : '')] : [];
+  return b;
+}
+function googleToEv(g) {
+  let data, hora = '', duracao = 60;
+  if (g.start?.date) data = g.start.date;
+  else { const st = new Date(g.start.dateTime), en = new Date(g.end.dateTime); data = ymd(st); hora = `${pad(st.getHours())}:${pad(st.getMinutes())}`; duracao = Math.max(5, Math.round((en - st) / 60000)); }
+  const ov = g.reminders?.overrides;
+  return { id: g.id, titulo: g.summary || '(sem título)', data, hora, duracao, quem: g.extendedProperties?.shared?.quem || '', local: g.location || '', notas: g.description || '',
+    lembreteMin: g.reminders?.useDefault ? -2 : (ov && ov.length ? ov[0].minutes : -1), link: g.htmlLink || '', recurringId: g.recurringEventId || '' };
+}
+const AgGoogle = {
+  calUrl(p = '') { return `${CAL}/calendars/${encodeURIComponent(S.calId)}/events${p}`; },
+  async list(from, to) {
+    const q = new URLSearchParams({ singleEvents: 'true', orderBy: 'startTime', maxResults: '250', timeMin: parseYmd(from).toISOString(), timeMax: parseYmd(addDays(to, 1)).toISOString() });
+    let items = [], pageToken = '';
+    do { if (pageToken) q.set('pageToken', pageToken); const j = await api(this.calUrl('?' + q)); items = items.concat(j.items || []); pageToken = j.nextPageToken || ''; } while (pageToken && items.length < 1000);
+    return items.filter(g => g.status !== 'cancelled').map(googleToEv).sort(cmpEv);
+  },
+  async add(e) { return api(this.calUrl(), { method: 'POST', body: JSON.stringify(evToGoogle(e, true)) }); },
+  async update(e, withRecurrence) { return api(this.calUrl('/' + encodeURIComponent(e.id)), { method: 'PATCH', body: JSON.stringify(evToGoogle(e, withRecurrence)) }); },
+  async remove(e) { return api(this.calUrl('/' + encodeURIComponent(e.id)), { method: 'DELETE' }); },
+  async removeSeries(e) { return api(this.calUrl('/' + encodeURIComponent(e.recurringId || e.id)), { method: 'DELETE' }); },
+  async calendars() { const j = await api(`${CAL}/users/me/calendarList?minAccessRole=writer&maxResults=250`); return (j.items || []).map(c => ({ id: c.id, nome: c.summaryOverride || c.summary, primary: !!c.primary })); }
+};
+const Ag = () => isGoogle() ? AgGoogle : AgLocal;
+const agReady = () => !isGoogle() || (S.calId && tokenOk());
+/* Cria, atualiza ou apaga o evento ligado a um registro; devolve o id do evento. */
+async function syncEvent(eventoId, ev) {
+  if (!agReady()) { if (ev && isGoogle()) toast('Agenda não conectada: o lembrete não foi lançado.'); return eventoId || ''; }
+  try {
+    if (!ev) { if (eventoId) await Ag().remove({ id: eventoId }).catch(() => {}); return ''; }
+    if (eventoId) {
+      try { await Ag().update({ ...ev, id: eventoId }, true); return eventoId; }
+      catch (e) { if (e instanceof AuthError) throw e; /* evento apagado à mão: cria outro */ }
+    }
+    const r = await Ag().add(ev); return r?.id || '';
+  } catch (e) { if (e instanceof AuthError) throw e; toast('Agenda: ' + e.message); return eventoId || ''; }
+}
+
+/* ================= estado, erros e navegação ================= */
+let tab = 'agenda', curMonth = CUR(), finItems = [], recs = [], apls = [], cfgData = { saldoInicial: 0 }, agItems = [], finLoaded = false;
+
+function authBanner(el) {
+  el.innerHTML = `<div class="banner">A conexão com o Google expirou (isso acontece a cada ~1 hora por segurança).<br><button class="btn" type="button">Reconectar ao Google</button></div>`;
+  $('button', el).onclick = () => connect().catch(e => toast(e.message));
+}
+async function guard(fn, bannerEl) {
+  try { return await fn(); }
+  catch (e) {
+    console.error(e);
+    if (e instanceof AuthError) { authBanner(bannerEl || $('#' + ({ fin: 'fin', pag: 'pag', apl: 'apl' }[tab] || 'ag') + '-banner')); updateSync(); }
+    else toast('Erro: ' + e.message);
+    throw e;
+  }
+}
+const quiet = p => p.catch(() => {});
+function updateSync() { const b = $('#sync'); b.textContent = !isGoogle() ? '📱 Local' : tokenOk() ? '☁️ Google ✓' : '☁️ Reconectar'; }
+$('#sync').onclick = () => {
+  if (!isGoogle()) { showTab('cfg'); return; }
+  if (tokenOk()) { refreshAll(); toast('Atualizando…'); return; }
+  connect().catch(e => toast(e.message));
+};
+const TITLES = { agenda: 'Agenda', fin: 'Finanças', pag: 'Pagamentos', apl: 'Aplicações', cfg: 'Ajustes' };
+function showTab(t) {
+  tab = t;
+  $$('.tab').forEach(s => s.hidden = s.id !== 'tab-' + t);
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#title').textContent = TITLES[t];
+  $('#fab').hidden = t === 'cfg';
+  if (t === 'cfg') fillCfg();
+  if (t === 'fin') renderFin();
+  if (t === 'pag') renderPag();
+  if (t === 'apl') renderApl();
+  window.scrollTo(0, 0);
+}
+$$('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$$('[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
+$('#fab').onclick = () => ({ fin: () => finForm(), pag: () => recForm(), apl: () => aplForm() }[tab] || (() => evForm()))();
+function setupBanner(el, what) { el.innerHTML = `<div class="banner">${what}<br><button class="btn" type="button">Ir para Ajustes</button></div>`; $('button', el).onclick = () => showTab('cfg'); }
+
+const dlg = $('#dlg'), dform = $('#dlg-form');
+function openDlg(html, onSubmit, after) {
+  dform.innerHTML = html;
+  dform.onsubmit = async ev => {
+    ev.preventDefault();
+    const btns = $$('[type=submit]', dform); btns.forEach(b => b.disabled = true);
+    try { const keep = await onSubmit(new FormData(dform), ev.submitter); if (keep !== 'keep') dlg.close(); }
+    catch (e) { if (!(e instanceof AuthError) && e.message !== 'validação' && e.message !== 'cancelado') console.error(e); }
+    finally { btns.forEach(b => b.disabled = false); }
+  };
+  $$('[data-close]', dform).forEach(b => b.onclick = () => dlg.close());
+  if (!dlg.open) dlg.showModal();
+  dform.scrollTop = 0; dlg.scrollTop = 0;
+  if (after) after();
+}
+const fail = msg => { toast(msg); throw new Error('validação'); };
+const opts = (arr, sel) => arr.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(l)}</option>`).join('');
+const quemOpts = sel => opts([['casal', 'Casal (os dois)'], ['p1', S.p1], ['p2', S.p2]], sel);
+const quemNomeOpts = sel => { const qs = [S.p1, S.p2, 'Casal']; if (sel && !qs.includes(sel)) qs.push(sel); return opts(qs.map(q => [q, q]), sel); };
+
+/* ================= AGENDA: tela ================= */
+async function loadAgenda() {
+  const ban = $('#ag-banner'), list = $('#ag-list');
+  ban.innerHTML = '';
+  if (isGoogle() && !S.calId) { setupBanner(ban, 'Escolha em Ajustes a agenda do Google onde os compromissos serão gravados.'); list.innerHTML = ''; return; }
+  if (isGoogle() && !tokenOk()) { authBanner(ban); return; }
+  const from = $('#ag-past').checked ? addDays(today(), -30) : today(), to = addDays(today(), 400);
+  if (!agItems.length) list.innerHTML = '<div class="empty">Carregando…</div>';
+  agItems = await guard(() => Ag().list(from, to), ban);
+  renderAgenda();
+}
+function dayLabel(d) {
+  const t = today();
+  if (d === t) return 'Hoje'; if (d === addDays(t, 1)) return 'Amanhã'; if (d === addDays(t, -1)) return 'Ontem';
+  return cap(parseYmd(d).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short', ...(d.slice(0, 4) !== t.slice(0, 4) ? { year: 'numeric' } : {}) }).replace('.', ''));
+}
+function renderAgenda() {
+  const list = $('#ag-list');
+  const lim = addDays(today(), 120);
+  const items = agItems.filter(e => e.data <= lim || /^📈/.test(e.titulo)).slice(0, 300);
+  if (!items.length) { list.innerHTML = '<div class="empty">Nenhum compromisso nos próximos meses.<br>Toque em <b>+</b> para adicionar.</div>'; return; }
+  let html = '', last = '';
+  items.forEach(e => {
+    if (e.data !== last) { html += `<div class="day ${e.data === today() ? 'today' : ''}">${esc(dayLabel(e.data))}</div>`; last = e.data; }
+    const q = COLOR[e.quem] ? e.quem : '';
+    html += `<button class="item" type="button" data-i="${agItems.indexOf(e)}"><div class="bar ${q}"></div><div class="when">${e.hora ? esc(e.hora) : 'Dia todo'}</div>
+      <div class="main"><div class="t">${esc(e.titulo)}</div><div class="s">${q ? `<span class="chip ${q}">${esc(nm(q))}</span>` : ''}${esc(e.local)}${e.recurringId || e.repetir ? ' ↻' : ''}</div></div></button>`;
+  });
+  list.innerHTML = html;
+  $$('.item', list).forEach(b => b.onclick = () => evDetail(agItems[+b.dataset.i]));
+}
+$('#ag-past').onchange = () => quiet(loadAgenda());
+$('#ag-refresh').onclick = () => quiet(loadAgenda());
+
+const LEMBRETES = [[-1, 'Sem lembrete'], [-2, 'Padrão da agenda'], [0, 'Na hora'], [10, '10 min antes'], [30, '30 min antes'], [60, '1 hora antes'], [120, '2 horas antes'], [1440, '1 dia antes'], [900, 'Véspera às 9h (dia todo)'], [2880, '2 dias antes'], [10080, '1 semana antes']];
+const DURS = [[15, '15 min'], [30, '30 min'], [60, '1 hora'], [90, '1h30'], [120, '2 horas'], [180, '3 horas'], [240, '4 horas'], [480, '8 horas']];
+
+function evForm(e) {
+  const isEdit = !!e;
+  e = e || { titulo: '', data: today(), hora: '', duracao: 60, quem: 'casal', local: '', notas: '', lembreteMin: 30, repetir: '' };
+  const recurringInst = isEdit && (e.recurringId || e.serieData);
+  openDlg(`
+    <h3>${isEdit ? 'Editar compromisso' : 'Novo compromisso'}</h3>
+    <p class="muted">${isGoogle() ? 'Será gravado no Google Agenda e aparecerá no Calendário do iPhone de vocês.' : 'Modo local: fica só neste celular.'}</p>
+    <label for="f-titulo">O quê</label><input id="f-titulo" name="titulo" maxlength="200" value="${esc(e.titulo)}" placeholder="Ex.: Consulta médica">
+    <div class="two">
+      <div><label for="f-data">Data</label><input id="f-data" type="date" name="data" value="${esc(e.data)}"></div>
+      <div><label for="f-hora">Hora</label><input id="f-hora" type="time" name="hora" value="${esc(e.hora)}"></div>
+    </div>
+    <label class="chk"><input type="checkbox" name="diatodo" id="f-diatodo" ${!e.hora && isEdit ? 'checked' : ''}> Dia inteiro</label>
+    <div class="two">
+      <div><label for="f-dur">Duração</label><select id="f-dur" name="duracao">${opts(DURS.some(d => d[0] === +e.duracao) ? DURS : DURS.concat([[e.duracao, e.duracao + ' min']]), e.duracao)}</select></div>
+      <div><label for="f-quem">De quem</label><select id="f-quem" name="quem">${quemOpts(e.quem)}</select></div>
+    </div>
+    <label for="f-local">Local</label><input id="f-local" name="local" maxlength="200" value="${esc(e.local)}">
+    <div class="two">
+      <div><label for="f-lem">Lembrete</label><select id="f-lem" name="lembreteMin">${opts(LEMBRETES.some(l => l[0] === +e.lembreteMin) ? LEMBRETES : LEMBRETES.concat([[e.lembreteMin, e.lembreteMin + ' min antes']]), e.lembreteMin)}</select></div>
+      <div><label for="f-rep">Repetir</label><select id="f-rep" name="repetir" ${recurringInst ? 'disabled' : ''}>${opts([['', 'Não repete'], ['WEEKLY', 'Toda semana'], ['MONTHLY', 'Todo mês'], ['YEARLY', 'Todo ano']], e.repetir || '')}</select></div>
+    </div>
+    ${recurringInst ? '<p class="muted">Compromisso que se repete: a edição vale só para esta data' + (isGoogle() ? '' : ' (no modo local, vale para toda a série)') + '.</p>' : ''}
+    <label for="f-notas">Observações</label><textarea id="f-notas" name="notas" maxlength="2000">${esc(e.notas)}</textarea>
+    <div class="dlg-actions"><button class="btn sec" type="button" data-close>Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+  `, async fd => {
+    const titulo = String(fd.get('titulo') || '').trim(), data = String(fd.get('data') || '');
+    if (!titulo || !data) fail('Preencha o que e a data.');
+    const allDay = fd.get('diatodo') === 'on' || !fd.get('hora');
+    const ne = { ...e, titulo, data, hora: allDay ? '' : String(fd.get('hora')), duracao: +fd.get('duracao') || 60, quem: String(fd.get('quem')),
+      local: String(fd.get('local') || '').trim(), notas: String(fd.get('notas') || '').trim(), lembreteMin: +fd.get('lembreteMin'), repetir: recurringInst ? e.repetir : String(fd.get('repetir') || '') };
+    delete ne.lembretes;
+    await guard(() => isEdit ? Ag().update(ne, false) : Ag().add(ne));
+    toast(isGoogle() ? 'Salvo no Google Agenda ✓' : 'Compromisso salvo ✓');
+    quiet(loadAgenda());
+  }, () => {
+    const dt = $('#f-diatodo'), hr = $('#f-hora');
+    const sync = () => { hr.disabled = dt.checked; $('#f-dur').disabled = dt.checked; };
+    dt.onchange = sync; hr.oninput = () => { if (hr.value) dt.checked = false; sync(); }; sync();
+  });
+}
+function evDetail(e) {
+  const q = COLOR[e.quem] ? e.quem : '', lem = LEMBRETES.find(l => l[0] === +e.lembreteMin), serie = e.recurringId || e.repetir;
+  openDlg(`
+    <h3>${esc(e.titulo)}</h3>
+    <div class="detail">
+      <p>📅 ${esc(cap(parseYmd(e.data).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })))}</p>
+      <p>🕒 ${e.hora ? esc(e.hora) + ' · ' + esc(e.duracao) + ' min' : 'Dia inteiro'}</p>
+      ${q ? `<p>👤 <span class="chip ${q}">${esc(nm(q))}</span></p>` : ''}
+      ${e.local ? `<p>📍 ${esc(e.local)}</p>` : ''}
+      ${lem ? `<p>🔔 ${esc(lem[1])}</p>` : (Array.isArray(e.lembretes) ? '<p>🔔 Avisos automáticos do app</p>' : '')}
+      ${serie ? '<p>↻ Compromisso que se repete</p>' : ''}
+      ${e.notas ? `<p style="white-space:pre-wrap">📝 ${esc(e.notas)}</p>` : ''}
+      ${e.link && /^https:\/\/www\.google\.com\//.test(e.link) ? `<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Abrir no Google Agenda</a></p>` : ''}
+    </div>
+    <div class="dlg-actions">
+      <button class="btn del" type="submit" value="del">Excluir${serie && isGoogle() ? ' esta data' : ''}</button>
+      ${serie && isGoogle() ? '<button class="btn del" type="submit" value="delall">Excluir série</button>' : ''}
+      <span class="spacer"></span>
+      <button class="btn sec" type="button" data-close>Fechar</button>
+      <button class="btn" type="submit" value="edit">Editar</button>
+    </div>
+  `, async (fd, sub) => {
+    const act = sub?.value;
+    if (act === 'edit') { evForm(e); return 'keep'; }
+    if (!await ask(act === 'delall' ? 'Excluir todas as ocorrências deste compromisso?' : 'Excluir este compromisso?', { yes: 'Excluir', danger: true })) throw new Error('cancelado');
+    await guard(() => act === 'delall' ? Ag().removeSeries(e) : Ag().remove(e));
+    toast('Excluído ✓'); quiet(loadAgenda());
+  });
+}
+
+/* ================= FINANÇAS: núcleo ================= */
+const occId = (r, k) => `${r.id}_${k}`;
+function occ(r, k) {
+  const [y, m] = k.split('-').map(Number), last = new Date(y, m, 0).getDate();
+  return { id: occId(r, k), data: `${k}-${pad(Math.min(r.dia, last))}`, descricao: r.descricao, categoria: r.categoria, tipo: r.tipo, valor: r.variavel ? 0 : r.valor, quem: r.quem, pago: false, contaId: r.id, pagoEm: '' };
+}
+const recActiveIn = (r, k) => r.ativa && r.inicio && k >= r.inicio && (!r.fim || k <= r.fim);
+const recById = id => recs.find(r => r.id === id);
+const dispensada = i => /\(dispensada\)$/.test(i.descricao || '');
+function itemsOf(k) {
+  const real = finItems.filter(i => monthKey(i.data) === k);
+  if (k <= CUR()) return real;
+  const ids = new Set(real.map(i => i.id));
+  return real.concat(recs.filter(r => recActiveIn(r, k)).map(r => ({ ...occ(r, k), virtual: true })).filter(o => !ids.has(o.id)));
+}
+/* Gera os lançamentos "pendentes" das contas recorrentes até o mês atual. */
+async function materialize() {
+  const cur = CUR(), have = new Set(finItems.map(i => i.id)), novos = [];
+  for (const r of recs) {
+    if (!r.ativa || !r.inicio) continue;
+    for (const k of monthsBetween(r.inicio, r.fim && r.fim < cur ? r.fim : cur)) { const o = occ(r, k); if (!have.has(o.id)) { novos.push(o); have.add(o.id); } }
+  }
+  if (novos.length) { await LANC.addMany(novos); finItems.push(...novos); }
+}
+async function loadFin() {
+  const bans = [$('#fin-banner'), $('#pag-banner'), $('#apl-banner')];
+  bans.forEach(b => b.innerHTML = '');
+  if (isGoogle() && !S.sheetId) { bans.forEach(b => setupBanner(b, 'Crie ou informe em Ajustes a planilha onde ficarão as finanças do casal.')); finItems = []; recs = []; apls = []; renderAllFin(); return; }
+  if (isGoogle() && !tokenOk()) { bans.forEach(authBanner); renderAllFin(); return; }
+  if (!finLoaded) $('#fin-list').innerHTML = '<div class="empty">Carregando…</div>';
+  const [items, rs, as, cfg] = await guard(() => Promise.all([LANC.list(), REC.list(), APL.list(), Cfg.get()]), bans[0]);
+  finItems = items; recs = rs; apls = as; cfgData = cfg; finLoaded = true;
+  if (isGoogle() && (cfg.nome1 || cfg.nome2)) { S.p1 = cfg.nome1 || S.p1; S.p2 = cfg.nome2 || S.p2; saveSettings(); }
+  await guard(() => materialize(), bans[0]);
+  renderAllFin();
+}
+function renderAllFin() { renderFin(); renderPag(); renderApl(); renderAlerts(); }
+function stats(items) {
+  const s = { rec: 0, recOk: 0, desp: 0, despOk: 0 };
+  for (const i of items) { const c = toCents(i.valor); if (i.tipo === 'receita') { s.rec += c; if (i.pago) s.recOk += c; } else { s.desp += c; if (i.pago) s.despOk += c; } }
+  return s;
+}
+function computeMonths() {
+  const keys = finItems.map(i => monthKey(i.data)); keys.push(curMonth, CUR()); keys.sort();
+  const out = []; let accR = toCents(cfgData.saldoInicial), accP = accR;
+  for (const k of monthsBetween(keys[0], keys[keys.length - 1])) {
+    const s = stats(itemsOf(k)); accR += s.recOk - s.despOk; accP += s.rec - s.desp;
+    out.push({ k, ...s, resR: s.recOk - s.despOk, resP: s.rec - s.desp, accR, accP });
+  }
+  return out;
+}
+const sign = c => c > 0 ? 'pos' : c < 0 ? 'neg' : '';
+function navMonth(n) { curMonth = shiftMonth(curMonth, n); renderFin(); renderPag(); }
+$$('.m-prev').forEach(b => b.onclick = () => navMonth(-1));
+$$('.m-next').forEach(b => b.onclick = () => navMonth(1));
+
+/* ================= FINANÇAS: tela ================= */
+function renderFin() {
+  $$('.m-label').forEach(l => l.textContent = monthLabel(curMonth));
+  const months = computeMonths();
+  const m = months.find(x => x.k === curMonth) || { rec: 0, recOk: 0, desp: 0, despOk: 0, resR: 0, resP: 0, accR: toCents(cfgData.saldoInicial), accP: toCents(cfgData.saldoInicial) };
+  $('#c-rec').textContent = fmt(m.rec); $('#c-rec2').textContent = `recebido ${fmt(m.recOk)}`;
+  $('#c-desp').textContent = fmt(m.desp); $('#c-desp2').innerHTML = `pago ${esc(fmt(m.despOk))} · <span class="amb">pendente ${esc(fmt(m.desp - m.despOk))}</span>`;
+  $('#c-res').textContent = fmt(m.resR); $('#c-res').className = sign(m.resR); $('#c-res2').textContent = `prevista ${fmt(m.resP)}`;
+  $('#c-acc').textContent = fmt(m.accR); $('#c-acc').className = sign(m.accR); $('#c-acc2').textContent = `se pagar/receber tudo: ${fmt(m.accP)}`;
+
+  const items = itemsOf(curMonth).sort((a, b) => a.data.localeCompare(b.data) || a.tipo.localeCompare(b.tipo));
+  $('#fin-count').textContent = items.length ? `${items.length} lançamento${items.length > 1 ? 's' : ''}` : '';
+  const list = $('#fin-list');
+  if (!items.length) list.innerHTML = '<div class="empty">Nenhum lançamento neste mês.<br>Toque em <b>+</b> para lançar uma receita ou despesa.</div>';
+  else {
+    list.innerHTML = items.map(it => `
+      <div class="item" data-id="${esc(it.id)}" style="${dispensada(it) ? 'opacity:.55' : ''}">
+        <button class="paid ${it.pago ? 'on' : ''}" type="button" data-paid aria-label="Marcar como ${it.tipo === 'receita' ? 'recebido' : 'pago'}">${it.pago ? '✓' : ''}</button>
+        <div class="main" data-edit style="cursor:pointer">
+          <div class="t">${esc(it.descricao || it.categoria || '(sem descrição)')}${it.contaId ? ' <span class="muted">↻</span>' : ''}</div>
+          <div class="s">${esc(dm(it.data))} · ${esc(it.categoria || '—')}${it.quem ? ' · ' + esc(it.quem) : ''}</div>
+        </div>
+        <div class="right" data-edit style="cursor:pointer"><div class="v ${it.tipo === 'receita' ? 'pos' : 'neg'}">${it.tipo === 'receita' ? '+' : '−'} ${it.valor || !it.contaId ? esc(fmt(toCents(it.valor))) : 'a definir'}</div>${statusChip(it)}</div>
+      </div>`).join('');
+    $$('.item', list).forEach(row => {
+      const it = items.find(x => x.id === row.dataset.id);
+      $$('[data-edit]', row).forEach(el => el.onclick = () => it.virtual ? payForm(it) : finForm(it));
+      $('[data-paid]', row).onclick = () => it.pago ? unpay(it) : payForm(it);
+    });
+  }
+  const cats = {};
+  items.filter(i => i.tipo === 'despesa').forEach(i => { const c = i.categoria || 'Sem categoria'; cats[c] = (cats[c] || 0) + toCents(i.valor); });
+  const ce = Object.entries(cats).filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]), max = ce[0]?.[1] || 1;
+  $('#fin-cat').innerHTML = ce.length ? ce.map(([c, v]) => `<div class="cat"><div class="lbl"><span>${esc(c)}</span><b>${esc(fmt(v))}</b></div><div class="track"><div class="fill" style="width:${Math.max(2, v / max * 100).toFixed(1)}%"></div></div></div>`).join('') : '<div class="empty">Sem despesas neste mês.</div>';
+
+  const hist = months.filter(x => x.rec || x.desp || x.k === curMonth).reverse();
+  $('#fin-hist').innerHTML = `<div class="scroll"><table><thead><tr><th>Mês (R$)</th><th>Receitas</th><th>Despesas</th><th>Pendente</th><th>Saldo</th></tr></thead><tbody>${
+    hist.map(x => `<tr class="${x.k === curMonth ? 'cur' : ''}" data-k="${x.k}" style="cursor:pointer"><td>${esc(monthLabel(x.k, true))}</td><td class="pos">${esc(fmtN(x.rec))}</td><td class="neg">${esc(fmtN(x.desp))}</td><td class="amb">${esc(fmtN(x.desp - x.despOk))}</td><td class="${sign(x.accR)}">${esc(fmtN(x.accR))}</td></tr>`).join('')
+  }</tbody></table></div><p class="muted" style="margin:6px 4px">"Saldo" é o acumulado realizado (recebido − pago), a partir do saldo inicial de ${esc(fmt(toCents(cfgData.saldoInicial)))}. Toque num mês para abri-lo.</p>`;
+  $$('#fin-hist tr[data-k]').forEach(tr => tr.onclick = () => { curMonth = tr.dataset.k; renderFin(); renderPag(); window.scrollTo(0, 0); });
+}
+function statusChip(i) {
+  if (dispensada(i)) return '<span class="st prev">Dispensada</span>';
+  if (i.pago) return `<span class="st pago">${i.tipo === 'receita' ? 'Recebido' : 'Pago'}${i.pagoEm ? ' ' + esc(dm(i.pagoEm)) : ''}</span>`;
+  if (i.virtual) return '<span class="st prev">Prevista</span>';
+  if (i.data < today()) return `<span class="st atr">${i.tipo === 'receita' ? 'Não recebido' : 'Atrasada'}</span>`;
+  if (i.data === today()) return `<span class="st pend">Vence hoje</span>`;
+  return `<span class="st pend">${i.tipo === 'receita' ? 'A receber' : 'Pendente'}</span>`;
+}
+
+const LEMB_CONTA = [{ method: 'popup', minutes: 900 }, { method: 'popup', minutes: 0 }, { method: 'email', minutes: 900 }];
+function finForm(it) {
+  const isEdit = !!it;
+  const d0 = curMonth === CUR() ? today() : curMonth + '-01';
+  it = it || { tipo: 'despesa', descricao: '', valor: '', data: d0, categoria: '', quem: 'Casal', pago: false, contaId: '', pagoEm: '' };
+  openDlg(`
+    <h3>${isEdit ? 'Editar lançamento' : 'Novo lançamento'}</h3>
+    ${it.contaId ? `<p class="muted">Gerado pela conta recorrente "${esc(recById(it.contaId)?.descricao || '')}". Alterações valem só para este mês.</p>` : ''}
+    <div class="seg">
+      <input type="radio" name="tipo" id="t-desp" value="despesa" ${it.tipo !== 'receita' ? 'checked' : ''}><label for="t-desp">Despesa</label>
+      <input type="radio" name="tipo" id="t-rec" value="receita" ${it.tipo === 'receita' ? 'checked' : ''}><label for="t-rec">Receita</label>
+    </div>
+    <label for="f-desc">Descrição</label><input id="f-desc" name="descricao" maxlength="200" value="${esc(it.descricao)}" placeholder="Ex.: Conta de luz">
+    <div class="two">
+      <div><label for="f-valor">Valor (R$)</label><input id="f-valor" name="valor" inputmode="decimal" value="${it.valor === '' || (it.contaId && !it.valor) ? '' : esc(numToInput(it.valor))}" placeholder="0,00"></div>
+      <div><label for="f-dt">Data / vencimento</label><input id="f-dt" type="date" name="data" value="${esc(it.data)}"></div>
+    </div>
+    <div class="two">
+      <div><label for="f-cat">Categoria</label><input id="f-cat" name="categoria" maxlength="60" list="${it.tipo === 'receita' ? 'cats-rec' : 'cats-desp'}" value="${esc(it.categoria)}"></div>
+      <div><label for="f-q">De quem</label><select id="f-q" name="quem">${quemNomeOpts(it.quem)}</select></div>
+    </div>
+    <label class="chk"><input type="checkbox" name="pago" ${it.pago ? 'checked' : ''}> <span id="lbl-pago">${it.tipo === 'receita' ? 'Já recebido' : 'Já pago'}</span></label>
+    ${isEdit ? '' : `<label class="chk"><input type="checkbox" name="lembrete"> Criar lembrete do vencimento na agenda</label>
+    <p class="muted">Conta que se repete todo mês? Cadastre em <b>Pagamentos → Nova conta recorrente</b>.</p>`}
+    <div class="dlg-actions">
+      ${isEdit ? `<button class="btn del" type="submit" value="del">${it.contaId ? 'Dispensar este mês' : 'Excluir'}</button><span class="spacer"></span>` : ''}
+      <button class="btn sec" type="button" data-close>Cancelar</button><button class="btn" type="submit" value="save">Salvar</button>
+    </div>
+  `, async (fd, sub) => {
+    if (sub?.value === 'del') {
+      if (it.contaId) {
+        if (!await ask('Dispensar esta conta neste mês? Ela sai das despesas deste mês (a recorrência continua nos próximos).', { yes: 'Dispensar', danger: true })) throw new Error('cancelado');
+        await guard(() => LANC.update({ ...it, valor: 0, pago: true, pagoEm: today(), descricao: it.descricao.replace(/ \(dispensada\)$/, '') + ' (dispensada)' }));
+      } else {
+        if (!await ask('Excluir este lançamento?', { yes: 'Excluir', danger: true })) throw new Error('cancelado');
+        await guard(() => LANC.remove(it.id));
+      }
+      toast('Feito ✓'); quiet(loadFin()); return;
+    }
+    const valor = parseBRL(fd.get('valor')), data = String(fd.get('data') || '');
+    if (!(valor > 0) || !data) fail('Informe um valor maior que zero e a data.');
+    const pago = fd.get('pago') === 'on';
+    const nit = { ...it, tipo: fd.get('tipo') === 'receita' ? 'receita' : 'despesa', descricao: String(fd.get('descricao') || '').trim(), valor: Math.round(valor * 100) / 100, data,
+      categoria: String(fd.get('categoria') || '').trim(), quem: String(fd.get('quem') || ''), pago, pagoEm: pago ? (it.pagoEm || today()) : '', id: it.id || uid() };
+    await guard(() => isEdit ? LANC.update(nit) : LANC.add(nit));
+    if (!isEdit && fd.get('lembrete') === 'on') {
+      try { await syncEvent('', { titulo: `💸 ${nit.tipo === 'receita' ? 'Receber' : 'Pagar'}: ${nit.descricao || nit.categoria} — ${fmt(toCents(nit.valor))}`, data: nit.data, hora: '', quem: quemKeyFromName(nit.quem), notas: 'Lembrete criado pelo app A Dois.', lembretes: LEMB_CONTA }); agItems = []; quiet(loadAgenda()); } catch {}
+    }
+    toast('Lançamento salvo ✓');
+    if (monthKey(nit.data) !== curMonth) curMonth = monthKey(nit.data);
+    quiet(loadFin());
+  }, () => {
+    const swap = () => { const rec = $('#t-rec').checked; $('#lbl-pago').textContent = rec ? 'Já recebido' : 'Já pago'; $('#f-cat').setAttribute('list', rec ? 'cats-rec' : 'cats-desp'); };
+    $('#t-rec').onchange = swap; $('#t-desp').onchange = swap;
+  });
+}
+
+/* Pagar / receber: confirma valor e data. */
+function payForm(it) {
+  const rec = it.tipo === 'receita', semValor = !it.valor;
+  openDlg(`
+    <h3>${rec ? 'Registrar recebimento' : 'Registrar pagamento'}</h3>
+    <p><b>${esc(it.descricao || it.categoria)}</b><br><span class="muted">Vencimento ${esc(dmy(it.data))}${it.quem ? ' · ' + esc(it.quem) : ''}</span></p>
+    <div class="two">
+      <div><label for="p-valor">Valor ${rec ? 'recebido' : 'pago'} (R$)</label><input id="p-valor" name="valor" inputmode="decimal" value="${semValor ? '' : esc(numToInput(it.valor))}" placeholder="${semValor ? 'informe o valor' : ''}"></div>
+      <div><label for="p-data">Data</label><input id="p-data" type="date" name="pagoEm" value="${esc(today())}"></div>
+    </div>
+    ${semValor ? '<p class="muted">Esta conta tem valor variável: informe o valor deste mês.</p>' : ''}
+    <div class="dlg-actions">
+      ${!rec && it.contaId ? '<button class="btn del" type="submit" value="skip">Dispensar mês</button><span class="spacer"></span>' : ''}
+      ${!it.virtual ? '<button class="btn sec" type="submit" value="edit">Editar</button>' : ''}
+      <button class="btn sec" type="button" data-close>Cancelar</button>
+      <button class="btn ok" type="submit" value="pay">${rec ? 'Recebi' : 'Paguei'}</button>
+    </div>
+  `, async (fd, sub) => {
+    if (sub?.value === 'edit') { finForm(it); return 'keep'; }
+    let nit;
+    if (sub?.value === 'skip') {
+      if (!await ask('Dispensar esta conta neste mês? Ela sai das despesas deste mês.', { yes: 'Dispensar', danger: true })) throw new Error('cancelado');
+      nit = { ...it, valor: 0, pago: true, pagoEm: today(), descricao: it.descricao + ' (dispensada)' };
+    } else {
+      const v = parseBRL(fd.get('valor'));
+      if (!(v > 0)) fail('Informe o valor.');
+      nit = { ...it, valor: Math.round(v * 100) / 100, pago: true, pagoEm: String(fd.get('pagoEm') || today()) };
+    }
+    await guard(() => it.virtual ? LANC.add(nit) : LANC.update(nit));
+    delete nit.virtual;
+    if (it.virtual) finItems.push(nit); else Object.assign(finItems.find(x => x.id === it.id) || {}, nit);
+    toast(sub?.value === 'skip' ? 'Dispensada ✓' : (rec ? 'Recebimento registrado ✓' : 'Pagamento registrado ✓'));
+    renderAllFin();
+  });
+}
+async function unpay(it) {
+  if (!await ask(`Desfazer ${it.tipo === 'receita' ? 'o recebimento' : 'o pagamento'} de "${it.descricao}"? Volta a ficar pendente.`, { yes: 'Desfazer' })) return;
+  const nit = { ...it, pago: false, pagoEm: '', descricao: (it.descricao || '').replace(/ \(dispensada\)$/, '') };
+  if (dispensada(it) && it.contaId) { const r = recById(it.contaId); nit.valor = r && !r.variavel ? r.valor : 0; }
+  try { await guard(() => LANC.update(nit)); Object.assign(finItems.find(x => x.id === it.id) || {}, nit); renderAllFin(); } catch {}
+}
+
+/* ================= PAGAMENTOS: tela ================= */
+function pagRow(i) {
+  const rec = i.tipo === 'receita';
+  return `<div class="item" data-id="${esc(i.id)}" style="${dispensada(i) ? 'opacity:.55' : ''}">
+    <div class="main" data-open style="cursor:pointer"><div class="t">${esc(i.descricao || i.categoria)}${i.contaId ? ' <span class="muted">↻</span>' : ''}</div>
+      <div class="s">vence ${esc(dmy(i.data))}${i.quem ? ' · ' + esc(i.quem) : ''}</div><div style="margin-top:4px">${statusChip(i)}</div></div>
+    <div class="right"><div class="v ${rec ? 'pos' : 'neg'}">${i.valor || dispensada(i) ? esc(fmt(toCents(i.valor))) : '<span class="muted">a definir</span>'}</div>
+      ${i.pago ? '<button class="btn sec sm" type="button" data-undo>Desfazer</button>' : `<button class="btn ok sm" type="button" data-pay>${rec ? 'Recebi' : 'Pagar'}</button>`}</div>
+  </div>`;
+}
+function bindPag(el, items) {
+  $$('.item', el).forEach(row => {
+    const it = items.find(x => x.id === row.dataset.id);
+    $('[data-open]', row).onclick = () => it.pago ? finForm(it) : payForm(it);
+    const p = $('[data-pay]', row); if (p) p.onclick = () => payForm(it);
+    const u = $('[data-undo]', row); if (u) u.onclick = () => unpay(it);
+  });
+}
+function renderPag() {
+  $$('.m-label').forEach(l => l.textContent = monthLabel(curMonth));
+  const items = itemsOf(curMonth).sort((a, b) => a.data.localeCompare(b.data));
+  const desp = items.filter(i => i.tipo === 'despesa'), rec = items.filter(i => i.tipo === 'receita');
+  const pend = desp.filter(i => !i.pago), pago = desp.filter(i => i.pago && !dispensada(i));
+  $('#p-pend').textContent = fmt(pend.reduce((s, i) => s + toCents(i.valor), 0));
+  $('#p-pend2').textContent = `${pend.length} conta${pend.length === 1 ? '' : 's'}${pend.some(i => !i.valor) ? ' (há valores a definir)' : ''}`;
+  $('#p-pago').textContent = fmt(pago.reduce((s, i) => s + toCents(i.valor), 0));
+  $('#p-pago2').textContent = `${pago.length} conta${pago.length === 1 ? '' : 's'}`;
+
+  const atr = finItems.filter(i => i.tipo === 'despesa' && !i.pago && monthKey(i.data) < curMonth).sort((a, b) => a.data.localeCompare(b.data));
+  const ea = $('#pag-atraso');
+  ea.innerHTML = atr.length ? `<h2 class="neg">Em atraso de meses anteriores</h2><div class="banner red">${atr.length} conta(s) de meses anteriores ainda não foram pagas: ${esc(fmt(atr.reduce((s, i) => s + toCents(i.valor), 0)))}.</div>${atr.map(pagRow).join('')}` : '';
+  bindPag(ea, atr);
+  const ed = $('#pag-desp');
+  ed.innerHTML = desp.length ? desp.map(pagRow).join('') : '<div class="empty">Nenhuma conta neste mês. Cadastre as contas recorrentes abaixo ou lance uma despesa em Finanças.</div>';
+  bindPag(ed, desp);
+  const er = $('#pag-rec');
+  er.innerHTML = rec.length ? rec.map(pagRow).join('') : '<div class="empty">Nenhuma receita prevista neste mês.</div>';
+  bindPag(er, rec);
+
+  const em = $('#pag-modelos');
+  const lista = recs.filter(r => r.ativa).sort((a, b) => a.dia - b.dia).concat(recs.filter(r => !r.ativa));
+  em.innerHTML = lista.length ? lista.map(r => `
+    <button class="item" type="button" data-id="${esc(r.id)}" style="${r.ativa ? '' : 'opacity:.55'}">
+      <div class="when">dia ${esc(r.dia)}</div>
+      <div class="main"><div class="t">${esc(r.descricao)}</div><div class="s">${r.tipo === 'receita' ? 'Receita · ' : ''}${esc(r.categoria || '—')}${r.quem ? ' · ' + esc(r.quem) : ''} · desde ${esc(monthLabel(r.inicio || CUR(), true))}${r.fim ? ' até ' + esc(monthLabel(r.fim, true)) : ''}${r.lembrete ? ' · 🔔' : ''}${r.ativa ? '' : ' · encerrada'}</div></div>
+      <div class="v ${r.tipo === 'receita' ? 'pos' : 'neg'}">${r.variavel ? '<span class="muted">variável</span>' : esc(fmt(toCents(r.valor)))}</div>
+    </button>`).join('') : '<div class="empty">Nenhuma conta recorrente. Ex.: aluguel, condomínio, plano de saúde, luz, internet, escola.</div>';
+  $$('.item', em).forEach(b => b.onclick = () => recForm(recById(b.dataset.id)));
+}
+$('#btn-novarec').onclick = () => recForm();
+
+function recEvent(r) {
+  if (!r.lembrete || !r.ativa) return null;
+  const first = occ(r, r.inicio < CUR() ? CUR() : r.inicio).data;
+  const ate = r.fim ? occ(r, r.fim).data : '';
+  return { titulo: `💸 ${r.tipo === 'receita' ? 'Receber' : 'Pagar'}: ${r.descricao}${r.variavel ? '' : ' — ' + fmt(toCents(r.valor))}`, data: first, hora: '', quem: quemKeyFromName(r.quem),
+    notas: 'Conta recorrente do app A Dois. Marque como paga no app (aba Pagamentos).', lembretes: LEMB_CONTA, repetir: 'MONTHLY', ate };
+}
+function recForm(r) {
+  const isEdit = !!r;
+  r = r || { descricao: '', tipo: 'despesa', categoria: '', quem: 'Casal', valor: '', variavel: false, dia: Math.min(28, new Date().getDate()), inicio: CUR(), fim: '', ativa: true, lembrete: true, eventoId: '' };
+  openDlg(`
+    <h3>${isEdit ? 'Conta recorrente' : 'Nova conta recorrente'}</h3>
+    <div class="seg">
+      <input type="radio" name="tipo" id="r-desp" value="despesa" ${r.tipo !== 'receita' ? 'checked' : ''}><label for="r-desp">Conta a pagar</label>
+      <input type="radio" name="tipo" id="r-rec" value="receita" ${r.tipo === 'receita' ? 'checked' : ''}><label for="r-rec">Receita fixa</label>
+    </div>
+    <label for="r-desc">Descrição</label><input id="r-desc" name="descricao" maxlength="120" value="${esc(r.descricao)}" placeholder="Ex.: Condomínio">
+    <div class="two">
+      <div><label for="r-valor">Valor (R$)</label><input id="r-valor" name="valor" inputmode="decimal" value="${r.valor === '' || r.variavel ? '' : esc(numToInput(r.valor))}" placeholder="0,00"></div>
+      <div><label for="r-dia">Dia do vencimento</label><input id="r-dia" name="dia" type="number" min="1" max="31" inputmode="numeric" value="${esc(r.dia)}"></div>
+    </div>
+    <label class="chk"><input type="checkbox" name="variavel" id="r-var" ${r.variavel ? 'checked' : ''}> Valor muda todo mês (informo ao pagar)</label>
+    <div class="two">
+      <div><label for="r-cat">Categoria</label><input id="r-cat" name="categoria" maxlength="60" list="${r.tipo === 'receita' ? 'cats-rec' : 'cats-desp'}" value="${esc(r.categoria)}"></div>
+      <div><label for="r-q">De quem</label><select id="r-q" name="quem">${quemNomeOpts(r.quem)}</select></div>
+    </div>
+    <div class="two">
+      <div><label for="r-ini">Começa em</label><input id="r-ini" type="month" name="inicio" value="${esc(r.inicio)}" placeholder="AAAA-MM"></div>
+      <div><label for="r-fim">Termina em (opcional)</label><input id="r-fim" type="month" name="fim" value="${esc(r.fim)}" placeholder="AAAA-MM"></div>
+    </div>
+    <label class="chk"><input type="checkbox" name="lembrete" ${r.lembrete ? 'checked' : ''}> Lembrar na agenda todo mês (véspera às 9h e no dia, por notificação e e-mail)</label>
+    <p class="muted">Se o dia não existir no mês (ex.: 31), o vencimento cai no último dia.</p>
+    ${isEdit && !r.ativa ? '<p class="muted">Esta conta está encerrada.</p>' : ''}
+    <div class="dlg-actions">
+      ${isEdit ? `<button class="btn del" type="submit" value="del">Excluir</button>${r.ativa ? '<button class="btn sec" type="submit" value="end">Encerrar</button>' : '<button class="btn sec" type="submit" value="reopen">Reativar</button>'}<span class="spacer"></span>` : ''}
+      <button class="btn sec" type="button" data-close>Cancelar</button><button class="btn" type="submit" value="save">Salvar</button>
+    </div>
+  `, async (fd, sub) => {
+    const act = sub?.value;
+    if (act === 'del') {
+      if (!await ask('Excluir esta conta recorrente? Os lançamentos já gerados (pagos ou pendentes) continuam em Finanças.', { yes: 'Excluir', danger: true })) throw new Error('cancelado');
+      await guard(async () => { await syncEvent(r.eventoId, null); await REC.remove(r.id); });
+      toast('Conta excluída ✓'); quiet(loadFin()); agItems = []; quiet(loadAgenda()); return;
+    }
+    let nr;
+    if (act === 'end' || act === 'reopen') nr = act === 'end' ? { ...r, ativa: false, fim: r.fim && r.fim < CUR() ? r.fim : CUR() } : { ...r, ativa: true, fim: '' };
+    else {
+      const desc = String(fd.get('descricao') || '').trim(), variavel = fd.get('variavel') === 'on', valor = parseBRL(fd.get('valor')), dia = Number(fd.get('dia'));
+      const inicio = String(fd.get('inicio') || '').trim(), fim = String(fd.get('fim') || '').trim();
+      if (!desc) fail('Informe a descrição.');
+      if (!variavel && !(valor > 0)) fail('Informe o valor ou marque "valor muda todo mês".');
+      if (!(dia >= 1 && dia <= 31)) fail('Dia do vencimento entre 1 e 31.');
+      if (!/^\d{4}-\d{2}$/.test(inicio)) fail('Informe o mês de início.');
+      if (fim && !/^\d{4}-\d{2}$/.test(fim)) fail('Término inválido.');
+      if (fim && fim < inicio) fail('O término não pode ser antes do início.');
+      nr = { ...r, id: r.id || uid(), descricao: desc, tipo: fd.get('tipo') === 'receita' ? 'receita' : 'despesa', categoria: String(fd.get('categoria') || '').trim(), quem: String(fd.get('quem') || ''),
+        valor: variavel ? 0 : Math.round(valor * 100) / 100, variavel, dia, inicio, fim, ativa: r.ativa !== false, lembrete: fd.get('lembrete') === 'on' };
+      if (!isEdit && inicio < CUR() && !await ask(`O início é anterior a este mês: serão criados lançamentos pendentes desde ${monthLabel(inicio)}. Continuar?`, { yes: 'Continuar' })) throw new Error('cancelado');
+    }
+    await guard(async () => {
+      nr.eventoId = await syncEvent(nr.eventoId, recEvent(nr));
+      if (isEdit) await REC.update(nr); else await REC.add(nr);
+      if (isEdit && act !== 'end' && act !== 'reopen') { // aplica a mudança aos meses ainda pendentes deste mês em diante
+        const ups = finItems.filter(i => i.contaId === nr.id && !i.pago && monthKey(i.data) >= CUR()).map(i => ({ ...occ(nr, monthKey(i.data)), id: i.id }));
+        for (const u of ups) await LANC.update(u);
+      }
+    });
+    toast(act === 'end' ? 'Conta encerrada ✓' : act === 'reopen' ? 'Conta reativada ✓' : 'Conta recorrente salva ✓');
+    quiet(loadFin()); agItems = []; quiet(loadAgenda());
+  }, () => {
+    const swap = () => $('#r-cat').setAttribute('list', $('#r-rec').checked ? 'cats-rec' : 'cats-desp');
+    $('#r-rec').onchange = swap; $('#r-desp').onchange = swap;
+    const v = () => { $('#r-valor').disabled = $('#r-var').checked; }; $('#r-var').onchange = v; v();
+  });
+}
+
+/* ================= APLICAÇÕES: mapeamento dos produtos ================= */
+const IDX = {
+  cdi_pct: { rot: 'Rentabilidade (% do CDI)', ph: 'ex.: 95', f: t => `${numBR(t)}% do CDI` },
+  cdi_mais: { rot: 'CDI + spread (% a.a.)', ph: 'ex.: 1,5', f: t => `CDI + ${numBR(t)}% a.a.` },
+  selic_mais: { rot: 'Selic + spread (% a.a.)', ph: 'ex.: 0,05', f: t => `Selic + ${numBR(t, 4)}% a.a.` },
+  pre: { rot: 'Taxa prefixada (% a.a.)', ph: 'ex.: 13,2', f: t => `${numBR(t)}% a.a. prefixado` },
+  ipca_mais: { rot: 'IPCA + taxa real (% a.a.)', ph: 'ex.: 6,5', f: t => `IPCA + ${numBR(t)}% a.a.` },
+  poupanca: { rot: null, f: () => 'Regra da poupança' },
+  variavel: { rot: null, f: () => 'Sem taxa contratada (acompanha o valor atual)' }
+};
+const IDX_NOME = { cdi_pct: 'Pós-fixado (% do CDI)', cdi_mais: 'Pós-fixado (CDI + spread)', selic_mais: 'Selic + spread', pre: 'Prefixado', ipca_mais: 'Híbrido (IPCA + taxa)', poupanca: 'Poupança', variavel: 'Renda variável / cota' };
+const T_RF = 'IR pela tabela regressiva sobre o rendimento (22,5% até 180 dias; 20% de 181 a 360; 17,5% de 361 a 720; 15% acima de 720) e IOF regressivo nos primeiros 30 dias.';
+const TIPOS = [
+  { k: 'cdb', nome: 'CDB', idx: ['cdi_pct', 'pre', 'ipca_mais', 'cdi_mais'], ir: 'reg', fgc: true, venc: 'sim', dica: 'Emitido por banco. ' + T_RF + ' Coberto pelo FGC.' },
+  { k: 'rdb', nome: 'RDB', idx: ['cdi_pct', 'pre', 'ipca_mais'], ir: 'reg', fgc: true, venc: 'sim', dica: 'Semelhante ao CDB, sem negociação antes do vencimento. ' + T_RF + ' Coberto pelo FGC.' },
+  { k: 'lc', nome: 'LC — Letra de Câmbio', idx: ['cdi_pct', 'pre', 'ipca_mais'], ir: 'reg', fgc: true, venc: 'sim', dica: 'Emitida por financeiras. ' + T_RF + ' Coberta pelo FGC.' },
+  { k: 'lci', nome: 'LCI — Letra de Crédito Imobiliário', idx: ['cdi_pct', 'pre', 'ipca_mais'], ir: 'isento', fgc: true, venc: 'sim', carencia: true, dica: 'Isenta de IR para pessoa física. Coberta pelo FGC. Tem carência mínima (prazo antes do qual não se resgata) definida pelo CMN: informe a data de fim da carência, se houver. Confira as regras vigentes de prazo mínimo.' },
+  { k: 'lca', nome: 'LCA — Letra de Crédito do Agronegócio', idx: ['cdi_pct', 'pre', 'ipca_mais'], ir: 'isento', fgc: true, venc: 'sim', carencia: true, dica: 'Isenta de IR para pessoa física. Coberta pelo FGC. Tem carência mínima definida pelo CMN: informe a data de fim da carência, se houver. Confira as regras vigentes de prazo mínimo.' },
+  { k: 'lig', nome: 'LIG — Letra Imobiliária Garantida', idx: ['cdi_pct', 'pre', 'ipca_mais'], ir: 'isento', fgc: false, venc: 'sim', dica: 'Isenta de IR para PF. Não tem FGC: a garantia é uma carteira de créditos imobiliários separada do patrimônio do banco.' },
+  { k: 'cri', nome: 'CRI — Certificado de Recebíveis Imobiliários', idx: ['ipca_mais', 'cdi_pct', 'cdi_mais', 'pre'], ir: 'isento', fgc: false, venc: 'sim', dica: 'Isento de IR para PF. Sem FGC: o risco é do devedor dos recebíveis. Liquidez geralmente baixa antes do vencimento.' },
+  { k: 'cra', nome: 'CRA — Certificado de Recebíveis do Agronegócio', idx: ['ipca_mais', 'cdi_pct', 'cdi_mais', 'pre'], ir: 'isento', fgc: false, venc: 'sim', dica: 'Isento de IR para PF. Sem FGC: o risco é da empresa devedora. Liquidez geralmente baixa antes do vencimento.' },
+  { k: 'deb', nome: 'Debênture comum', idx: ['cdi_mais', 'cdi_pct', 'ipca_mais', 'pre'], ir: 'reg', fgc: false, venc: 'sim', dica: 'Título de dívida de empresa. ' + T_RF + ' Sem FGC: o risco é de crédito da empresa.' },
+  { k: 'debinc', nome: 'Debênture incentivada (infraestrutura)', idx: ['ipca_mais', 'cdi_mais', 'pre'], ir: 'isento', fgc: false, venc: 'sim', dica: 'Isenta de IR para PF (Lei 12.431/2011). Sem FGC: o risco é de crédito da empresa. Prazos costumam ser longos.' },
+  { k: 'tsel', nome: 'Tesouro Selic', idx: ['selic_mais'], ir: 'reg', fgc: false, venc: 'sim', garantia: 'Tesouro Nacional', dica: 'Título público pós-fixado. ' + T_RF + ' Garantia do Tesouro Nacional. Liquidez diária pelo Tesouro Direto; pode haver taxa de custódia da B3.' },
+  { k: 'tpre', nome: 'Tesouro Prefixado', idx: ['pre'], ir: 'reg', fgc: false, venc: 'sim', garantia: 'Tesouro Nacional', dica: 'Título público com taxa fixa. ' + T_RF + ' Resgate antes do vencimento sai a preço de mercado (pode haver perda).' },
+  { k: 'tipca', nome: 'Tesouro IPCA+ (inclui Renda+ e Educa+)', idx: ['ipca_mais'], ir: 'reg', fgc: false, venc: 'sim', garantia: 'Tesouro Nacional', dica: 'Título público que paga inflação + taxa real. ' + T_RF + ' Resgate antecipado a preço de mercado.' },
+  { k: 'poup', nome: 'Poupança', idx: ['poupanca'], ir: 'isento', fgc: true, venc: 'nao', dica: 'Isenta de IR. Rende 0,5% ao mês + TR enquanto a Selic estiver acima de 8,5% a.a.; abaixo disso, 70% da Selic + TR. Rendimento só no "aniversário" mensal. Coberta pelo FGC.' },
+  { k: 'conta', nome: 'Conta remunerada / "caixinha"', idx: ['cdi_pct'], ir: 'reg', fgc: true, venc: 'nao', dica: 'Normalmente um CDB/RDB de liquidez diária com % do CDI. ' + T_RF + ' FGC conforme o emissor.' },
+  { k: 'frf', nome: 'Fundo de renda fixa / DI', idx: ['variavel'], ir: 'fundo', fgc: false, venc: 'nao', extras: ['taxaAdm', 'benchmark', 'cnpj'], dica: 'IR pela tabela regressiva com antecipação semestral ("come-cotas", em maio e novembro). A taxa de administração reduz o rendimento. Sem FGC.' },
+  { k: 'fmm', nome: 'Fundo multimercado', idx: ['variavel'], ir: 'fundo', fgc: false, venc: 'nao', extras: ['taxaAdm', 'taxaPerf', 'benchmark', 'cnpj'], dica: 'IR regressivo com come-cotas. Taxas de administração e performance reduzem o rendimento. Sem FGC.' },
+  { k: 'fac', nome: 'Fundo de ações', idx: ['variavel'], ir: 'acoes', fgc: false, venc: 'nao', extras: ['taxaAdm', 'benchmark', 'cnpj'], dica: 'IR de 15% sobre o ganho no resgate, sem come-cotas. Sem FGC.' },
+  { k: 'prev', nome: 'Previdência (PGBL/VGBL)', idx: ['variavel'], ir: 'prev', fgc: false, venc: 'nao', extras: ['plano', 'regime', 'taxaAdm'], dica: 'PGBL permite deduzir contribuições do IR (declaração completa) e tributa o total no resgate; VGBL tributa só o rendimento. Regime regressivo chega a 10% após 10 anos; progressivo segue a tabela do IR.' },
+  { k: 'acoes', nome: 'Ações', idx: ['variavel'], ir: 'acoes', fgc: false, venc: 'nao', extras: ['ticker', 'quantidade', 'precoMedio'], dica: 'Ganho na venda tributado (15% no mercado à vista; isenção para vendas de até R$ 20 mil/mês em ações). A tributação de dividendos foi alterada recentemente: confira a regra vigente.' },
+  { k: 'fii', nome: 'Fundo imobiliário (FII)', idx: ['variavel'], ir: 'fii', fgc: false, venc: 'nao', extras: ['ticker', 'quantidade', 'precoMedio'], dica: 'Rendimentos mensais em regra isentos para PF, cumpridos os requisitos legais; ganho na venda das cotas tributado em 20%. Confira a regra vigente.' },
+  { k: 'etf', nome: 'ETF (fundo de índice)', idx: ['variavel'], ir: 'acoes', fgc: false, venc: 'nao', extras: ['ticker', 'quantidade', 'precoMedio'], dica: 'ETF de ações: 15% sobre o ganho na venda, sem a isenção de R$ 20 mil. ETF de renda fixa segue tabela própria conforme o prazo da carteira.' },
+  { k: 'outro', nome: 'Outro', idx: ['cdi_pct', 'cdi_mais', 'pre', 'ipca_mais', 'selic_mais', 'variavel'], ir: 'reg', fgc: false, venc: 'opc', dica: 'Use para produtos não listados. Detalhe nas observações.' }
+];
+const EXTRAS = { taxaAdm: ['Taxa de administração (% a.a.)', 'decimal'], taxaPerf: ['Taxa de performance (%)', 'decimal'], benchmark: ['Referência (benchmark)', 'text'], cnpj: ['CNPJ do fundo', 'text'], plano: ['Plano (PGBL ou VGBL)', 'text'], regime: ['Regime de IR (progressivo/regressivo)', 'text'], ticker: ['Código (ticker)', 'text'], quantidade: ['Quantidade de cotas/ações', 'decimal'], precoMedio: ['Preço médio (R$)', 'decimal'] };
+const LIQ = ['Diária', 'No vencimento', 'Após a carência', 'D+1', 'D+30', 'Outra'];
+const tipoDe = k => TIPOS.find(t => t.k === k) || TIPOS[TIPOS.length - 1];
+
+/* ================= APLICAÇÕES: cálculos ================= */
+function mercado() {
+  const selic = cfgData.selic ? cfgData.selic / 100 : null;
+  const cdi = cfgData.cdi ? cfgData.cdi / 100 : (selic != null ? selic - 0.001 : null);
+  const ipca = cfgData.ipca ? cfgData.ipca / 100 : null;
+  return { selic, cdi, ipca };
+}
+const dia252 = a => Math.pow(1 + a, 1 / 252) - 1;
+/* Taxa bruta anual estimada com os parâmetros de mercado atuais. */
+function taxaBruta(a, M = mercado()) {
+  const t = (Number(a.taxa) || 0) / 100;
+  switch (a.indexador) {
+    case 'cdi_pct': return M.cdi == null ? null : Math.pow(1 + dia252(M.cdi) * t, 252) - 1;
+    case 'cdi_mais': return M.cdi == null ? null : (1 + M.cdi) * (1 + t) - 1;
+    case 'selic_mais': return M.selic == null ? null : (1 + M.selic) * (1 + t) - 1;
+    case 'pre': return t;
+    case 'ipca_mais': return M.ipca == null ? null : (1 + M.ipca) * (1 + t) - 1;
+    case 'poupanca': return M.selic == null ? null : (M.selic > 0.085 ? Math.pow(1.005, 12) - 1 : 0.7 * M.selic);
+    default: return null;
+  }
+}
+const aliqIR = dias => dias <= 180 ? 0.225 : dias <= 360 ? 0.20 : dias <= 720 ? 0.175 : 0.15;
+const pctCDI = (r, M = mercado()) => (r == null || M.cdi == null) ? null : dia252(r) / dia252(M.cdi);
+const ativa = a => a.status !== 'resgatada';
+const baseDe = a => (a.valorAtual > 0 && a.dataAtual) ? { v: a.valorAtual, d: a.dataAtual } : { v: a.valorAplicado, d: a.dataAplicacao };
+const valorHoje = a => (a.valorAtual > 0 ? a.valorAtual : a.valorAplicado) || 0;
+function analisar(a) {
+  const M = mercado(), tp = tipoDe(a.tipo), r = taxaBruta(a, M), out = { r, tp };
+  const hoje = today();
+  out.diasAplic = a.dataAplicacao ? daysBetween(a.dataAplicacao, hoje) : null;
+  out.ganho = valorHoje(a) - (a.valorAplicado || 0);
+  out.ganhoPct = a.valorAplicado ? out.ganho / a.valorAplicado : null;
+  const dReal = a.dataAplicacao && a.dataAtual ? daysBetween(a.dataAplicacao, a.dataAtual) : 0;
+  if (dReal > 20 && a.valorAplicado > 0 && a.valorAtual > 0) {
+    out.realizadoAA = Math.pow(a.valorAtual / a.valorAplicado, 365 / dReal) - 1;
+    out.realizadoCDI = pctCDI(out.realizadoAA, M);
+  }
+  if (a.vencimento) out.diasVenc = daysBetween(hoje, a.vencimento);
+  const ir = tp.ir === 'reg';
+  if (r != null) {
+    const prazo = a.vencimento && a.dataAplicacao ? Math.max(1, daysBetween(a.dataAplicacao, a.vencimento)) : 721;
+    const aliq = ir ? aliqIR(prazo) : 0;
+    out.aliq = aliq;
+    out.rLiq = ir ? Math.pow(1 + (Math.pow(1 + r, prazo / 365) - 1) * (1 - aliq), 365 / prazo) - 1 : r;
+    out.liqCDI = pctCDI(out.rLiq, M);
+    if (!ir) out.equivCDB = Math.pow(1 + (Math.pow(1 + r, prazo / 365) - 1) / (1 - aliqIR(prazo)), 365 / prazo) - 1;
+    if (a.vencimento && ativa(a)) {
+      const b = baseDe(a), dias = Math.max(0, daysBetween(b.d, a.vencimento));
+      const bruto = b.v * Math.pow(1 + r, dias / 365), ganho = bruto - a.valorAplicado;
+      out.proj = { bruto, ir: ir && ganho > 0 ? ganho * aliq : 0 }; out.proj.liq = out.proj.bruto - out.proj.ir;
+    }
+  }
+  return out;
+}
+
+/* ================= APLICAÇÕES: tela ================= */
+function aplAlertas() { return apls.filter(a => ativa(a) && a.vencimento).map(a => ({ a, d: daysBetween(today(), a.vencimento) })).filter(x => x.d <= 30).sort((x, y) => x.d - y.d); }
+function renderAlerts() {
+  const al = aplAlertas(), urg = al.filter(x => x.d <= 7);
+  const tabBtn = $('.tabs [data-tab=apl]'); $('.dot', tabBtn)?.remove(); if (urg.length) tabBtn.insertAdjacentHTML('beforeend', '<i class="dot"></i>');
+  const txt = x => x.d < 0 ? `venceu há ${-x.d} dia(s)` : x.d === 0 ? 'vence hoje' : `vence em ${x.d} dia(s)`;
+  const html = al.length ? `<div class="banner ${urg.length ? 'red' : ''}">📈 ${al.map(x => `<b>${esc(x.a.nome || tipoDe(x.a.tipo).nome)}</b> (${esc(x.a.instituicao)}) ${txt(x)} — ${esc(dmy(x.a.vencimento))}`).join('<br>📈 ')}<br><span style="font-size:13px">Planeje a reaplicação. Depois de resgatar, registre em Aplicações → Resgatar.</span></div>` : '';
+  $('#apl-alerts').innerHTML = html;
+  $('#ag-alerts').innerHTML = urg.length ? html : '';
+}
+function renderApl() {
+  const at = apls.filter(ativa), enc = apls.filter(a => !ativa(a));
+  const totA = at.reduce((s, a) => s + (a.valorAplicado || 0), 0), totH = at.reduce((s, a) => s + valorHoje(a), 0);
+  $('#a-apl').textContent = fmtR(totA); $('#a-apl2').textContent = `${at.length} aplicaç${at.length === 1 ? 'ão' : 'ões'} ativa${at.length === 1 ? '' : 's'}`;
+  $('#a-atual').textContent = fmtR(totH); $('#a-atual2').innerHTML = `<span class="${totH - totA >= 0 ? 'pos' : 'neg'}">${totH - totA >= 0 ? '+' : ''}${esc(fmtR(totH - totA))}</span> (${esc(pct(totA ? (totH - totA) / totA : 0))})`;
+  const an = at.map(a => [a, analisar(a)]);
+  const comProj = an.filter(x => x[1].proj);
+  $('#a-proj').textContent = comProj.length ? fmtR(comProj.reduce((s, x) => s + x[1].proj.liq, 0)) : '—';
+  $('#a-proj2').textContent = comProj.length ? `soma de ${comProj.length} aplicação(ões) com vencimento, já descontado o IR estimado` : (mercado().cdi == null ? 'Informe as taxas de mercado para projetar.' : 'Sem aplicações com vencimento e taxa.');
+  const M = cfgData;
+  $('#mercado-info').textContent = (M.selic || M.cdi || M.ipca) ? `Taxas usadas: Selic ${M.selic ? numBR(M.selic) + '%' : '—'} · CDI ${M.cdi ? numBR(M.cdi) + '%' : '—'} · IPCA ${M.ipca ? numBR(M.ipca) + '%' : '—'} a.a.${M.mercadoData ? ' (atualizadas em ' + dmy(M.mercadoData) + ')' : ''}` : 'Informe as taxas de mercado (Selic, CDI e IPCA) para calcular projeções.';
+
+  // Exposição ao FGC por pessoa e instituição emissora
+  const exp = {};
+  at.filter(a => tipoDe(a.tipo).fgc).forEach(a => {
+    const inst = (a.emissor || a.instituicao || '?').trim(), v = valorHoje(a);
+    const titulares = a.quem === 'Casal' ? [S.p1, S.p2] : [a.quem || '?'];
+    titulares.forEach(p => { const k = p + '|' + inst; exp[k] = (exp[k] || 0) + v / titulares.length; });
+  });
+  const acima = Object.entries(exp).filter(([, v]) => v > 250000);
+  $('#apl-fgc').innerHTML = acima.length ? `<div class="banner red">⚠️ Acima do limite do FGC (R$ 250 mil por CPF por instituição): ${acima.map(([k, v]) => `${esc(k.split('|')[0])} em ${esc(k.split('|')[1])}: ${esc(fmtR(v))}`).join('; ')}. Aplicações do "Casal" contam metade para cada um (como em conta conjunta).</div>` : '';
+
+  const list = $('#apl-list');
+  const ord = an.sort((x, y) => (x[0].vencimento || '9999').localeCompare(y[0].vencimento || '9999'));
+  list.innerHTML = ord.length ? ord.map(([a, r]) => {
+    const venc = a.vencimento ? (r.diasVenc < 0 ? `<span class="st atr">venceu ${esc(dmy(a.vencimento))}</span>` : r.diasVenc <= 30 ? `<span class="st pend">vence em ${r.diasVenc} d · ${esc(dm(a.vencimento))}</span>` : `<span class="st prev">vence ${esc(dmy(a.vencimento))}</span>`) : '<span class="st prev">sem vencimento</span>';
+    return `<button class="item" type="button" data-id="${esc(a.id)}">
+      <div class="main"><div class="t">${esc(a.nome || tipoDe(a.tipo).nome)}</div>
+        <div class="s">${esc(tipoDe(a.tipo).nome.split(' —')[0])} · ${esc(a.instituicao || '—')} · ${esc(a.quem || '')}</div>
+        <div class="s">${esc(IDX[a.indexador]?.f(a.taxa) || '')}${r.liqCDI != null ? ` · líquido ≈ ${esc(pct(r.liqCDI, 0))} do CDI` : ''}</div>
+        <div style="margin-top:4px">${venc}</div></div>
+      <div class="right"><div class="v">${esc(fmtR(valorHoje(a)))}</div><div class="s ${r.ganho >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${r.ganho >= 0 ? '+' : ''}${esc(fmtR(r.ganho))}</div></div>
+    </button>`;
+  }).join('') : '<div class="empty">Nenhuma aplicação cadastrada.<br>Toque em <b>+</b> para cadastrar (CDB, LCI, LCA, Tesouro, fundos…).</div>';
+  $$('.item', list).forEach(b => b.onclick = () => aplDetail(apls.find(a => a.id === b.dataset.id)));
+  const ee = $('#apl-encerradas');
+  ee.innerHTML = enc.length ? `<h2>Resgatadas</h2>` + enc.map(a => `<button class="item" type="button" data-id="${esc(a.id)}" style="opacity:.7"><div class="main"><div class="t">${esc(a.nome || tipoDe(a.tipo).nome)}</div><div class="s">${esc(a.instituicao)} · resgatada em ${esc(dmy(a.dataAtual))}</div></div><div class="v">${esc(fmtR(a.valorAtual))}</div></button>`).join('') : '';
+  $$('.item', ee).forEach(b => b.onclick = () => aplDetail(apls.find(a => a.id === b.dataset.id)));
+}
+
+/* Avisos do vencimento: 7 dias antes às 9h e véspera às 9h, por notificação e e-mail. */
+const LEMB_APL = [{ method: 'popup', minutes: 7 * 1440 - 540 }, { method: 'popup', minutes: 900 }, { method: 'email', minutes: 7 * 1440 - 540 }, { method: 'email', minutes: 900 }];
+function aplEvent(a) {
+  if (!a.lembrete || !a.vencimento || !ativa(a)) return null;
+  return { titulo: `📈 Vence: ${a.nome || tipoDe(a.tipo).nome} (${a.instituicao}) — ${fmtR(valorHoje(a))}`, data: a.vencimento, hora: '', quem: quemKeyFromName(a.quem),
+    notas: `Vencimento de aplicação cadastrada no app A Dois.\n${tipoDe(a.tipo).nome} · ${IDX[a.indexador]?.f(a.taxa) || ''}\nPlanejar a reaplicação.`, lembretes: LEMB_APL };
+}
+
+function aplForm(a) {
+  const isEdit = !!a;
+  a = a || { nome: '', tipo: 'cdb', indexador: 'cdi_pct', taxa: '', instituicao: '', emissor: '', quem: 'Casal', valorAplicado: '', dataAplicacao: today(), vencimento: '', carencia: '', liquidez: 'No vencimento', status: 'ativa', valorAtual: '', dataAtual: '', historico: [], extras: {}, lembrete: true, eventoId: '', notas: '' };
+  openDlg(`
+    <h3>${isEdit ? 'Editar aplicação' : 'Nova aplicação'}</h3>
+    <label for="a-tipo">Produto</label><select id="a-tipo" name="tipo">${opts(TIPOS.map(t => [t.k, t.nome]), a.tipo)}</select>
+    <div class="hint" id="a-dica"></div>
+    <label for="a-nome">Nome/apelido (opcional)</label><input id="a-nome" name="nome" maxlength="80" value="${esc(a.nome)}" placeholder="Ex.: LCA 2 anos Banco X">
+    <div class="two">
+      <div><label for="a-inst">Onde está (banco/corretora)</label><input id="a-inst" name="instituicao" maxlength="60" value="${esc(a.instituicao)}"></div>
+      <div><label for="a-emi">Emissor (se diferente)</label><input id="a-emi" name="emissor" maxlength="60" value="${esc(a.emissor)}" placeholder="banco emissor"></div>
+    </div>
+    <div class="two">
+      <div><label for="a-quem">Titular</label><select id="a-quem" name="quem">${quemNomeOpts(a.quem)}</select></div>
+      <div><label for="a-liq">Liquidez</label><select id="a-liq" name="liquidez">${opts(LIQ.map(l => [l, l]), a.liquidez)}</select></div>
+    </div>
+    <div id="a-idxbox">
+      <label for="a-idx">Tipo de rentabilidade</label><select id="a-idx" name="indexador"></select>
+      <div id="a-taxabox"><label for="a-taxa" id="a-taxalbl"></label><input id="a-taxa" name="taxa" inputmode="decimal" value="${esc(rateToInput(a.taxa))}"></div>
+    </div>
+    <div class="two">
+      <div><label for="a-val">Valor aplicado (R$)</label><input id="a-val" name="valorAplicado" inputmode="decimal" value="${a.valorAplicado === '' ? '' : esc(numToInput(a.valorAplicado))}"></div>
+      <div><label for="a-dap">Data da aplicação</label><input id="a-dap" type="date" name="dataAplicacao" value="${esc(a.dataAplicacao)}"></div>
+    </div>
+    <div class="two" id="a-datas">
+      <div id="a-vencbox"><label for="a-venc">Vencimento</label><input id="a-venc" type="date" name="vencimento" value="${esc(a.vencimento)}"></div>
+      <div id="a-carbox"><label for="a-car">Fim da carência</label><input id="a-car" type="date" name="carencia" value="${esc(a.carencia)}"></div>
+    </div>
+    <div id="a-extras"></div>
+    <label class="chk" id="a-lembbox"><input type="checkbox" name="lembrete" ${a.lembrete ? 'checked' : ''}> Lançar o vencimento na agenda, com aviso 7 dias antes e na véspera (notificação e e-mail)</label>
+    <label for="a-notas">Observações</label><textarea id="a-notas" name="notas" maxlength="1000">${esc(a.notas)}</textarea>
+    <div class="dlg-actions"><button class="btn sec" type="button" data-close>Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+  `, async fd => {
+    const tp = tipoDe(String(fd.get('tipo'))), idx = tp.idx.includes(String(fd.get('indexador'))) ? String(fd.get('indexador')) : tp.idx[0];
+    const valor = parseBRL(fd.get('valorAplicado')), taxa = String(fd.get('taxa') || '').trim();
+    if (!String(fd.get('instituicao') || '').trim()) fail('Informe onde está a aplicação (banco ou corretora).');
+    if (!(valor > 0)) fail('Informe o valor aplicado.');
+    if (!fd.get('dataAplicacao')) fail('Informe a data da aplicação.');
+    if (IDX[idx].rot && taxa === '') fail('Informe a rentabilidade contratada.');
+    if (tp.venc === 'sim' && !fd.get('vencimento')) fail('Este produto tem vencimento: informe a data.');
+    if (fd.get('vencimento') && fd.get('vencimento') <= fd.get('dataAplicacao')) fail('O vencimento deve ser depois da data da aplicação.');
+    const extras = {}; (tp.extras || []).forEach(k => { const v = String(fd.get('x_' + k) || '').trim(); if (v) extras[k] = EXTRAS[k][1] === 'decimal' ? parseBRL(v) : v; });
+    const na = { ...a, id: a.id || uid(), tipo: tp.k, indexador: idx, taxa: IDX[idx].rot ? parseBRL(taxa) : '', nome: String(fd.get('nome') || '').trim(), instituicao: String(fd.get('instituicao')).trim(),
+      emissor: String(fd.get('emissor') || '').trim(), quem: String(fd.get('quem') || ''), liquidez: String(fd.get('liquidez') || ''), valorAplicado: Math.round(valor * 100) / 100,
+      dataAplicacao: String(fd.get('dataAplicacao')), vencimento: tp.venc === 'nao' ? '' : String(fd.get('vencimento') || ''), carencia: tp.carencia ? String(fd.get('carencia') || '') : '',
+      extras, lembrete: fd.get('lembrete') === 'on', notas: String(fd.get('notas') || '').trim() };
+    if (!isEdit) na.historico = [{ data: na.dataAplicacao, valor: na.valorAplicado }];
+    await guard(async () => { na.eventoId = await syncEvent(na.eventoId, aplEvent(na)); if (isEdit) await APL.update(na); else await APL.add(na); });
+    toast(na.eventoId && na.lembrete ? 'Aplicação salva e vencimento lançado na agenda ✓' : 'Aplicação salva ✓');
+    quiet(loadFin()); agItems = []; quiet(loadAgenda());
+  }, () => {
+    const sel = $('#a-tipo'), idxSel = $('#a-idx');
+    const updIdx = () => { const d = IDX[idxSel.value] || IDX.variavel; $('#a-taxabox').style.display = d.rot ? '' : 'none'; $('#a-taxalbl').textContent = d.rot || ''; $('#a-taxa').placeholder = d.ph || ''; };
+    const upd = first => {
+      const tp = tipoDe(sel.value);
+      $('#a-dica').textContent = tp.dica + (tp.garantia ? ` Garantia: ${tp.garantia}.` : '');
+      const cur = first && tp.idx.includes(a.indexador) ? a.indexador : (tp.idx.includes(idxSel.value) ? idxSel.value : tp.idx[0]);
+      idxSel.innerHTML = opts(tp.idx.map(i => [i, IDX_NOME[i]]), cur);
+      $('#a-idxbox').style.display = tp.idx.length === 1 && !IDX[tp.idx[0]].rot ? 'none' : '';
+      $('#a-vencbox').style.display = tp.venc === 'nao' ? 'none' : '';
+      $('#a-carbox').style.display = tp.carencia ? '' : 'none';
+      $('#a-datas').style.display = tp.venc === 'nao' && !tp.carencia ? 'none' : '';
+      $('#a-lembbox').style.display = tp.venc === 'nao' ? 'none' : '';
+      $('#a-extras').innerHTML = (tp.extras || []).map(k => `<label for="x-${k}">${esc(EXTRAS[k][0])}</label><input id="x-${k}" name="x_${k}" ${EXTRAS[k][1] === 'decimal' ? 'inputmode="decimal"' : ''} value="${esc(a.extras?.[k] != null ? (EXTRAS[k][1] === 'decimal' ? rateToInput(a.extras[k]) : a.extras[k]) : '')}">`).join('');
+      if (!first) $('#a-liq').value = tp.venc === 'nao' ? 'Diária' : (tp.carencia ? 'Após a carência' : 'No vencimento');
+      updIdx();
+    };
+    sel.onchange = () => upd(false); idxSel.onchange = updIdx; upd(true);
+  });
+}
+
+function aplDetail(a) {
+  const r = analisar(a), tp = r.tp, M = mercado();
+  const row = (k, v) => v === '' || v == null ? '' : `<dt>${esc(k)}</dt><dd>${v}</dd>`;
+  const irTxt = { reg: `Tabela regressiva${r.aliq != null ? ' (' + pct(r.aliq, 1) + ' no prazo total)' : ''}`, isento: 'Isento para PF', fundo: 'Regressiva + come-cotas', acoes: '15% sobre o ganho', fii: 'Rendimentos em regra isentos; venda 20%', prev: 'Conforme regime do plano' }[tp.ir];
+  const hist = (a.historico || []).slice().sort((x, y) => (y.data || '').localeCompare(x.data || ''));
+  openDlg(`
+    <h3>${esc(a.nome || tp.nome)}</h3>
+    <p class="muted">${a.nome ? esc(tp.nome) : ''}${a.status === 'resgatada' ? ' · <b>resgatada</b>' : ''}</p>
+    <dl class="kv">
+      ${row('Onde está', esc(a.instituicao))}${row('Emissor', esc(a.emissor))}${row('Titular', esc(a.quem))}
+      ${row('Rentabilidade', esc(IDX[a.indexador]?.f(a.taxa) || ''))}
+      ${row('Taxa bruta estimada', r.r != null ? esc(pct(r.r)) + ' a.a.' : '')}
+      ${row('Líquida estimada', r.rLiq != null ? `${esc(pct(r.rLiq))} a.a. (${esc(pct(r.liqCDI, 0))} do CDI)` : '')}
+      ${row('Equivale a um CDB de', r.equivCDB != null ? `${esc(pct(r.equivCDB))} a.a. (${esc(pct(pctCDI(r.equivCDB), 0))} do CDI)` : '')}
+      ${row('Imposto de renda', esc(irTxt))}${row('FGC', tp.fgc ? 'Sim' : 'Não')}${row('Liquidez', esc(a.liquidez))}
+      ${row('Aplicado', `${esc(fmtR(a.valorAplicado))} em ${esc(dmy(a.dataAplicacao))}`)}
+      ${row('Valor atual', a.valorAtual ? `${esc(fmtR(a.valorAtual))} em ${esc(dmy(a.dataAtual))}` : '<span class="muted">não informado</span>')}
+      ${row('Rendimento acumulado', `<span class="${r.ganho >= 0 ? 'pos' : 'neg'}">${esc(fmtR(r.ganho))} (${esc(pct(r.ganhoPct))})</span>`)}
+      ${row('Rendimento realizado', r.realizadoAA != null ? `${esc(pct(r.realizadoAA))} a.a.${r.realizadoCDI != null ? ' ≈ ' + esc(pct(r.realizadoCDI, 0)) + ' do CDI atual' : ''}` : '')}
+      ${row('Carência até', esc(dmy(a.carencia)))}
+      ${row('Vencimento', a.vencimento ? `${esc(dmy(a.vencimento))}${r.diasVenc != null && ativa(a) ? ` (${r.diasVenc >= 0 ? 'em ' + r.diasVenc + ' dias' : 'há ' + -r.diasVenc + ' dias'})` : ''}` : '')}
+      ${r.proj ? row('Projeção no vencimento', `bruto ${esc(fmtR(r.proj.bruto))}${r.proj.ir ? ' · IR ' + esc(fmtR(r.proj.ir)) : ''}<br><b>líquido ${esc(fmtR(r.proj.liq))}</b>`) : ''}
+      ${Object.entries(a.extras || {}).map(([k, v]) => row(EXTRAS[k]?.[0] || k, esc(typeof v === 'number' ? numBR(v, 4) : v))).join('')}
+      ${row('Lembrete na agenda', a.vencimento ? (a.lembrete ? (a.eventoId ? 'Sim' : 'Sim (pendente de conexão)') : 'Não') : '')}
+    </dl>
+    ${M.cdi == null && !['pre', 'variavel'].includes(a.indexador) ? '<p class="muted">Informe as taxas de mercado para ver as estimativas.</p>' : ''}
+    ${a.notas ? `<p style="white-space:pre-wrap" class="muted">📝 ${esc(a.notas)}</p>` : ''}
+    ${hist.length ? `<h2 style="margin-top:12px">Histórico de valores</h2><div class="scroll"><table><thead><tr><th>Data</th><th>Valor</th><th>Variação</th></tr></thead><tbody>${hist.map((h, i) => { const ant = hist[i + 1]; return `<tr><td>${esc(dmy(h.data))}</td><td>${esc(fmtR(h.valor))}</td><td>${ant && ant.valor ? esc(pct((h.valor - ant.valor) / ant.valor)) : '—'}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
+    <p class="muted">Estimativas com as taxas de mercado informadas; não consideram IOF, custódia nem variação futura das taxas.</p>
+    <div class="dlg-actions">
+      <button class="btn del" type="submit" value="del">Excluir</button>
+      ${ativa(a) ? '<button class="btn sec" type="submit" value="resg">Resgatar</button>' : ''}
+      <span class="spacer"></span>
+      <button class="btn sec" type="submit" value="edit">Editar</button>
+      ${ativa(a) ? '<button class="btn" type="submit" value="upd">Atualizar valor</button>' : ''}
+      <button class="btn sec" type="button" data-close>Fechar</button>
+    </div>
+  `, async (fd, sub) => {
+    const act = sub?.value;
+    if (act === 'edit') { aplForm(a); return 'keep'; }
+    if (act === 'upd' || act === 'resg') { valorForm(a, act === 'resg'); return 'keep'; }
+    if (act === 'del') {
+      if (!await ask('Excluir esta aplicação e o histórico de valores? (Para manter o histórico, use "Resgatar".)', { yes: 'Excluir', danger: true })) throw new Error('cancelado');
+      await guard(async () => { await syncEvent(a.eventoId, null); await APL.remove(a.id); });
+      toast('Aplicação excluída ✓'); quiet(loadFin()); agItems = []; quiet(loadAgenda());
+    }
+  });
+}
+function valorForm(a, resgate) {
+  openDlg(`
+    <h3>${resgate ? 'Registrar resgate' : 'Atualizar valor atual'}</h3>
+    <p class="muted">${esc(a.nome || tipoDe(a.tipo).nome)} · ${esc(a.instituicao)}<br>${resgate ? 'Informe o valor líquido que caiu na conta.' : 'Informe o valor bruto que aparece hoje no app do banco/corretora. Cada atualização fica no histórico e mostra o rendimento real.'}</p>
+    <div class="two">
+      <div><label for="v-val">${resgate ? 'Valor resgatado (R$)' : 'Valor atual (R$)'}</label><input id="v-val" name="valor" inputmode="decimal" value="${a.valorAtual ? esc(numToInput(a.valorAtual)) : ''}"></div>
+      <div><label for="v-dt">Data</label><input id="v-dt" type="date" name="data" value="${esc(today())}"></div>
+    </div>
+    ${resgate && a.eventoId ? '<p class="muted">O lembrete de vencimento será retirado da agenda.</p>' : ''}
+    <div class="dlg-actions"><button class="btn sec" type="button" data-close>Cancelar</button><button class="btn" type="submit">${resgate ? 'Confirmar resgate' : 'Salvar'}</button></div>
+  `, async fd => {
+    const v = parseBRL(fd.get('valor')), d = String(fd.get('data') || today());
+    if (!(v > 0)) fail('Informe o valor.');
+    const val = Math.round(v * 100) / 100;
+    const na = { ...a, valorAtual: val, dataAtual: d, historico: (a.historico || []).filter(h => h.data !== d).concat([{ data: d, valor: val }]) };
+    if (resgate) na.status = 'resgatada';
+    await guard(async () => { na.eventoId = await syncEvent(na.eventoId, aplEvent(na)); await APL.update(na); });
+    toast(resgate ? 'Resgate registrado ✓' : 'Valor atualizado ✓');
+    quiet(loadFin()); agItems = []; quiet(loadAgenda());
+  });
+}
+
+/* Taxas de mercado (compartilhadas na planilha) */
+async function bcb(serie) {
+  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/1?formato=json`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(); return parseBRL(String(j[0].valor).replace('.', ','));
+}
+$('#btn-mercado').onclick = () => {
+  const c = cfgData;
+  openDlg(`
+    <h3>Taxas de mercado</h3>
+    <p class="muted">Usadas para estimar o rendimento das aplicações pós-fixadas e híbridas. Atualize quando o Copom mudar a Selic.</p>
+    <div class="two">
+      <div><label for="m-selic">Selic meta (% a.a.)</label><input id="m-selic" name="selic" inputmode="decimal" value="${esc(rateToInput(c.selic ?? ''))}"></div>
+      <div><label for="m-cdi">CDI (% a.a.)</label><input id="m-cdi" name="cdi" inputmode="decimal" value="${esc(rateToInput(c.cdi ?? ''))}"></div>
+    </div>
+    <label for="m-ipca">IPCA esperado para os próximos 12 meses (% a.a.)</label><input id="m-ipca" name="ipca" inputmode="decimal" value="${esc(rateToInput(c.ipca ?? ''))}">
+    <p class="muted">"Buscar no Banco Central" traz a Selic meta, o CDI e o IPCA acumulado dos últimos 12 meses (usado como estimativa; ajuste se preferir a expectativa do Boletim Focus).</p>
+    <div class="dlg-actions"><button class="btn sec" type="submit" value="bcb">Buscar no Banco Central</button><span class="spacer"></span><button class="btn sec" type="button" data-close>Cancelar</button><button class="btn" type="submit" value="save">Salvar</button></div>
+  `, async (fd, sub) => {
+    if (sub?.value === 'bcb') {
+      try {
+        const [selic, cdi, ipca] = await Promise.all([bcb(432), bcb(4389), bcb(13522)]);
+        $('#m-selic').value = rateToInput(selic); $('#m-cdi').value = rateToInput(cdi); $('#m-ipca').value = rateToInput(ipca);
+        toast('Taxas do Banco Central carregadas. Confira e salve.');
+      } catch (e) { toast('Não foi possível buscar no Banco Central (' + e.message + '). Preencha manualmente.'); }
+      return 'keep';
+    }
+    const nc = { ...cfgData, selic: parseBRL(fd.get('selic')) || '', cdi: parseBRL(fd.get('cdi')) || '', ipca: parseBRL(fd.get('ipca')) || '', mercadoData: today() };
+    await guard(() => Cfg.set(nc)); cfgData = nc; renderApl(); toast('Taxas salvas ✓');
+  });
+};
+
+/* ================= AJUSTES ================= */
+function sheetIdFrom(v) { const m = String(v || '').match(/\/d\/([a-zA-Z0-9_-]{20,})/); return m ? m[1] : String(v || '').trim(); }
+function fillCfg() {
+  $('#n1').value = S.p1; $('#n2').value = S.p2;
+  $('#mode-' + (isGoogle() ? 'google' : 'local')).checked = true;
+  $('#cid').value = S.clientId; $('#sheet').value = S.sheetId;
+  $('#saldo-ini').value = numToInput(cfgData.saldoInicial);
+  const cal = $('#cal');
+  if (S.calId && ![...cal.options].some(o => o.value === S.calId)) cal.insertAdjacentHTML('beforeend', `<option value="${esc(S.calId)}">${esc(S.calId)}</option>`);
+  cal.value = S.calId;
+  cfgGoogleVis(); authStatus();
+}
+function cfgGoogleVis() { $('#cfg-google').style.display = $('#mode-google').checked ? '' : 'none'; $('#btn-migrate').hidden = !isGoogle(); }
+function authStatus() {
+  $('#auth-status').textContent = tokenOk() ? '✅ Conectado ao Google.' : (S.clientId ? 'Não conectado.' : 'Informe o Client ID criado no Google Cloud (veja o LEIA-ME).');
+  const sid = sheetIdFrom($('#sheet').value), a = $('#open-sheet');
+  a.hidden = !sid; if (sid) a.href = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sid) + '/edit';
+  updateSync();
+}
+$$('input[name=mode]').forEach(r => r.onchange = cfgGoogleVis);
+$('#sheet').oninput = authStatus;
+$('#cid').onchange = () => { S.clientId = $('#cid').value.trim(); saveSettings(); };
+$('#btn-connect').onclick = () => { S.clientId = $('#cid').value.trim(); S.mode = 'google'; saveSettings(); connect().catch(e => toast(e.message)); };
+$('#btn-disconnect').onclick = () => { disconnect(); authStatus(); toast('Desconectado.'); };
+async function loadCals() {
+  const cals = await guard(() => AgGoogle.calendars(), $('#ag-banner'));
+  const cal = $('#cal');
+  cal.innerHTML = '<option value="">— escolha —</option>' + cals.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}${c.primary ? ' (principal)' : ''}</option>`).join('');
+  if (S.calId) { if (!cals.some(c => c.id === S.calId)) cal.insertAdjacentHTML('beforeend', `<option value="${esc(S.calId)}">${esc(S.calId)}</option>`); cal.value = S.calId; }
+}
+$('#btn-cals').onclick = () => quiet(loadCals());
+$('#btn-paste').onclick = () => {
+  let p; try { p = new URL($('#paste-link').value.trim()).searchParams; } catch { toast('Link inválido.'); return; }
+  if (!applyConfigParams(p)) { toast('Esse link não contém configuração.'); return; }
+  $('#paste-link').value = ''; fillCfg(); agItems = []; refreshAll();
+  toast('Configuração aplicada ✓ Agora toque em "Conectar ao Google".');
+};
+$('#btn-newsheet').onclick = async () => {
+  if (S.sheetId && !await ask('Já existe uma planilha configurada. Criar outra nova mesmo assim?', { yes: 'Criar nova' })) return;
+  try {
+    S.p1 = $('#n1').value.trim() || S.p1; S.p2 = $('#n2').value.trim() || S.p2;
+    const url = await guard(() => createSpreadsheet(), $('#fin-banner'));
+    $('#sheet').value = S.sheetId; authStatus();
+    toast('Planilha criada ✓ Compartilhe-a com a outra pessoa (Editor).');
+    if (url) $('#open-sheet').href = url;
+  } catch {}
+};
+$('#btn-save').onclick = async () => {
+  S.p1 = $('#n1').value.trim() || 'Eu'; S.p2 = $('#n2').value.trim() || 'Esposa';
+  S.mode = $('#mode-google').checked ? 'google' : 'local';
+  S.clientId = $('#cid').value.trim(); S.sheetId = sheetIdFrom($('#sheet').value); S.calId = $('#cal').value || S.calId;
+  saveSettings();
+  cfgData = { ...cfgData, saldoInicial: parseBRL($('#saldo-ini').value) };
+  try { if (!isGoogle() || (S.sheetId && tokenOk())) await guard(() => Cfg.set(cfgData)); toast('Ajustes salvos ✓'); } catch {}
+  agItems = []; updateSync(); refreshAll();
+};
+$('#btn-share').onclick = async () => {
+  const url = location.origin + location.pathname + '?' + new URLSearchParams({ cid: S.clientId, sheet: S.sheetId, cal: S.calId, n1: S.p1, n2: S.p2 });
+  try { if (navigator.share) { await navigator.share({ title: 'A Dois — configuração', url }); return; } } catch { return; }
+  try { await navigator.clipboard.writeText(url); toast('Link copiado ✓ Envie para o outro celular.'); }
+  catch { ask('Copie o link abaixo e envie para o outro celular:', { yes: 'Fechar', noCancel: true, extra: `<input readonly value="${esc(url)}" onfocus="this.select()" style="margin-top:8px">` }); }
+};
+const backupData = () => ({ versao: 2, exportadoEm: new Date().toISOString(), financas: loadArr('ad_fin'), recorrentes: loadArr('ad_rec'), aplicacoes: loadArr('ad_apl'), config: loadObj('ad_fincfg', {}), agenda: loadArr('ad_ag') });
+$('#btn-export').onclick = async () => {
+  const txt = JSON.stringify(backupData());
+  try { await navigator.clipboard.writeText(txt); toast('Backup copiado ✓ Cole num e-mail ou nota para guardar.'); }
+  catch { ask('Copie o backup abaixo e guarde:', { yes: 'Fechar', noCancel: true, extra: `<textarea readonly style="margin-top:8px;min-height:160px" onfocus="this.select()">${esc(txt)}</textarea>` }); }
+};
+$('#btn-import').onclick = () => $('#file-import').click();
+$('#file-import').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.financas) || !Array.isArray(d.agenda)) throw new Error('arquivo inválido');
+    if (!await ask('Isso substitui os dados locais deste celular. Continuar?', { yes: 'Substituir', danger: true })) return;
+    saveJson('ad_fin', d.financas); saveJson('ad_ag', d.agenda); saveJson('ad_fincfg', d.config || {}); saveJson('ad_rec', d.recorrentes || []); saveJson('ad_apl', d.aplicacoes || []);
+    toast('Backup importado ✓'); agItems = []; refreshAll();
+  } catch (e) { toast('Não foi possível importar: ' + e.message); }
+  ev.target.value = '';
+};
+$('#btn-migrate').onclick = async () => {
+  const d = backupData(), n = d.financas.length + d.recorrentes.length + d.aplicacoes.length;
+  if (!n) { toast('Não há dados locais neste celular.'); return; }
+  if (!S.sheetId) { toast('Configure a planilha primeiro.'); return; }
+  if (!await ask(`Enviar ${n} registro(s) deste celular para a planilha do Google? (Os lembretes da agenda não são recriados.)`, { yes: 'Enviar' })) return;
+  try { await guard(async () => { await LANC.addMany(d.financas); await REC.addMany(d.recorrentes.map(r => ({ ...r, eventoId: '' }))); await APL.addMany(d.aplicacoes.map(a => ({ ...a, eventoId: '' }))); }); toast('Enviado ✓'); quiet(loadFin()); } catch {}
+};
+
+/* ================= início ================= */
+function refreshAll() { quiet(loadAgenda()); quiet(loadFin()); }
+updateSync();
+refreshAll();
+if (justLoggedIn) { setTimeout(() => toast('Conectado ao Google ✓'), 300); if (!S.calId || !S.sheetId) { showTab('cfg'); quiet(loadCals()); } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (!isGoogle() || tokenOk())) refreshAll(); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
